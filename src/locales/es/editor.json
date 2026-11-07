@@ -342,5 +342,12 @@
   "toc.empty": "Sin encabezados",
   "unparseable.tooDeeplyNested": "Este documento tiene {{depth}} niveles de anidamiento; WYSIWYG admite hasta {{limit}}, así que se abrió en modo Fuente.",
   "unparseable.parseFailed": "Este documento no se pudo mostrar en WYSIWYG, así que se abrió en modo Fuente.",
-  "splitPane.viewMode.edit": "Editar"
+  "splitPane.viewMode.edit": "Editar",
+  "preview.zoom": "Zoom de vista previa",
+  "preview.zoomIn": "Texto más grande (→)",
+  "preview.zoomOut": "Texto más pequeño (←)",
+  "preview.zoomReset": "Restablecer al 100 %",
+  "media.previousImage": "Imagen anterior",
+  "media.nextImage": "Imagen siguiente",
+  "media.keyboardHint": "Usa ← → para pasar entre imágenes"
 }

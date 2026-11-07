@@ -93,5 +93,7 @@
   "remote.saving": "保存中…",
   "remote.saved": "保存しました",
   "remote.saveFailed": "保存に失敗しました",
-  "remote.unsaved": "未保存"
+  "remote.unsaved": "未保存",
+  "remote.sourceMode": "ソース",
+  "remote.previewMode": "プレビュー"
 }

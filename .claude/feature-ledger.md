@@ -1243,10 +1243,10 @@ Every document tab resolves to a format through `src/lib/formats/registry.ts`; `
 - status: shipped-on
 - gate: `formats.defaultViewMode = "split"`; per-tab `viewMode` and `editingEnabled`
 - surfaces: in-surface `ViewModeToggle`; F6 / Shift+F6 via `applySplitPaneViewShortcut`; divider; read-only banner buttons; Settings → Formats → Default view mode
-- code: `src/components/Editor/SplitPaneEditor/{SplitPaneEditor,SourcePane,ViewModeToggle,ReadOnlyBanner,ValidationGutter}.tsx`; `src/components/Editor/SplitPaneEditor/{sourcePaneExtensions,usePreviewModel}.ts`; `src/services/keybinding/splitPaneViewShortcut.ts`; `src/hooks/useSourcePaneFocus.ts` (`bindSplitSourceView`); `src/lib/formats/sourceLanguage.ts`; `src/services/assembly/sourceLanguageBinding.ts`
+- code: `src/components/Editor/SplitPaneEditor/{SplitPaneEditor,SourcePane,ViewModeToggle,ValidationGutter}.tsx`; `src/components/Editor/SplitPaneEditor/{sourcePaneExtensions,usePreviewModel}.ts`; `src/services/keybinding/splitPaneViewShortcut.ts`; `src/hooks/useSourcePaneFocus.ts` (`bindSplitSourceView`); `src/lib/formats/sourceLanguage.ts`; `src/services/assembly/sourceLanguageBinding.ts`
 - rust: `external_editor::open_in_external_editor`
 - docs: `website/guide/formats.md` §"View modes (Source / Split / Preview)", §"Editing rules"; `website/guide/settings.md` §"Default view mode"
-- tests: `src/components/Editor/SplitPaneEditor/{SplitPaneEditor,SourcePane,ViewModeToggle,ReadOnlyBanner,ValidationGutter,ValidationGutter.i18n}.test.tsx`, `src/components/Editor/SplitPaneEditor/sourcePaneExtensions.test.ts`, `src/components/Editor/SplitPaneEditor/usePreviewModel.test.tsx`, `src/services/keybinding/splitPaneViewShortcut.test.ts`, `src/hooks/useSourcePaneFocus.test.tsx`, `src/lib/formats/sourceLanguage.test.ts`, `e2e/journeys/12-nonmd-format-dispatch.mjs`, `e2e/journeys/13-workflow-split-pane.mjs`
+- tests: `src/components/Editor/SplitPaneEditor/{SplitPaneEditor,SourcePane,ViewModeToggle,ValidationGutter,ValidationGutter.i18n}.test.tsx`, `src/components/Editor/SplitPaneEditor/sourcePaneExtensions.test.ts`, `src/components/Editor/SplitPaneEditor/usePreviewModel.test.tsx`, `src/services/keybinding/splitPaneViewShortcut.test.ts`, `src/hooks/useSourcePaneFocus.test.tsx`, `src/lib/formats/sourceLanguage.test.ts`, `e2e/journeys/12-nonmd-format-dispatch.mjs`, `e2e/journeys/13-workflow-split-pane.mjs`
 - notes: The split fraction is component state — not persisted across remounts or restarts. `SourcePane` is deliberately thinner than the markdown `SourceEditor`: no focus/typewriter, no invisibles, no smart paste, no auto-pair, no markdown decorations, no popups, no cross-mode undo (CodeMirror `history()` + `historyKeymap` + `searchKeymap`).
 
 ### Multi-format registry and file-type dispatch
@@ -1284,11 +1284,11 @@ Every document tab resolves to a format through `src/lib/formats/registry.ts`; `
 - capabilities: GUI override with a Browse file picker; fallback chain `$VMARK_EXTERNAL_EDITOR → $VISUAL → $EDITOR → platform default`; macOS `.app` bundle rewrite to `open -a`; login-shell PATH; checks and spawn run on a blocking task and the child is not awaited; failures toasted
 - status: shipped-on
 - gate: `formats.externalEditor = ""` (empty = env chain); button shown only when `kind === "viewer"` and `readOnlyDefault` and editing is not enabled
-- surfaces: `ReadOnlyBanner` button; Settings → Formats → External editor (text field + Browse)
-- code: `src/components/Editor/SplitPaneEditor/SplitPaneEditor.tsx`; `src/components/Editor/SplitPaneEditor/ReadOnlyBanner.tsx`; `src/pages/settings/FormatsSettings.tsx`
+- surfaces: Settings → Formats → External editor (text field + Browse)
+- code: `src/components/Editor/SplitPaneEditor/SplitPaneEditor.tsx`; `src/pages/settings/FormatsSettings.tsx`
 - rust: `external_editor::open_in_external_editor` (async, `spawn_blocking`, legacy `Result<(), String>`)
 - docs: `website/guide/formats.md` §"Open in external editor", §"Security gate"; `website/guide/settings.md` §"External editor"
-- tests: `src-tauri/src/external_editor.test.rs`, `src/components/Editor/SplitPaneEditor/ReadOnlyBanner.test.tsx`, `src/components/Editor/SplitPaneEditor/SplitPaneEditor.test.tsx`, `src/pages/settings/FormatsSettings.test.tsx`
+- tests: `src-tauri/src/external_editor.test.rs`, `src/components/Editor/SplitPaneEditor/SplitPaneEditor.test.tsx`, `src/pages/settings/FormatsSettings.test.tsx`
 - notes: Platform defaults — macOS `open -t`, Windows `notepad.exe`, else `xdg-open`; `maybe_open_app_bundle` is macOS-only. Known limitation (`external_editor.rs` header): env-var editor commands split on whitespace with no quoting, so an executable path containing a space breaks; the GUI override (single token) is the workaround. Security gate: the override (`src-tauri/src/external_editor/override_guard.rs`) must be one token with no shell metacharacters and no leading `-`, and either a bare name in `KNOWN_EDITORS` or an existing absolute path without `..` whose spelled and resolved names are not in `RUNS_ITS_ARGUMENT` (shells, interpreters, launchers, terminal emulators — `src-tauri/src/external_editor/program_names.rs`); the env-var chain is not restricted. The file path is canonicalized and checked against `is_openable_supported`. Both rules are in `website/guide/formats.md` §"Security gate".
 
 ### Set File Type override

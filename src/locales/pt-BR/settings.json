@@ -847,5 +847,9 @@
   "servers.error.badAddress": "O endereço ou o token está incompleto",
   "servers.local": "Este Mac",
   "servers.current": "Atual",
-  "servers.switched": "Servidor alterado"
+  "servers.switched": "Servidor alterado",
+  "formats.htmlTrustedPreview.label": "Oferecer visualização HTML confiável",
+  "formats.htmlTrustedPreview.description": "Mostra o controle “ativar visualização confiável” acima das visualizações .html. Desativado, toda visualização permanece em sandbox com scripts bloqueados, e o controle nunca aparece",
+  "servers.refresh": "Atualizar",
+  "servers.refreshNamed": "Atualizar “{{name}}”"
 }

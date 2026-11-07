@@ -342,5 +342,12 @@
   "toc.empty": "Nessuna intestazione",
   "unparseable.tooDeeplyNested": "Questo documento ha {{depth}} livelli di annidamento; WYSIWYG ne supporta al massimo {{limit}}, quindi è stato aperto in modalità Sorgente.",
   "unparseable.parseFailed": "Impossibile visualizzare questo documento in WYSIWYG, quindi è stato aperto in modalità Sorgente.",
-  "splitPane.viewMode.edit": "Modifica"
+  "splitPane.viewMode.edit": "Modifica",
+  "preview.zoom": "Zoom anteprima",
+  "preview.zoomIn": "Testo più grande (→)",
+  "preview.zoomOut": "Testo più piccolo (←)",
+  "preview.zoomReset": "Reimposta al 100%",
+  "media.previousImage": "Immagine precedente",
+  "media.nextImage": "Immagine successiva",
+  "media.keyboardHint": "Usa ← → per passare tra le immagini"
 }

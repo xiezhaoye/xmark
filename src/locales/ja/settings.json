@@ -847,5 +847,9 @@
   "servers.error.badAddress": "アドレスまたはトークンが不完全です",
   "servers.local": "この Mac",
   "servers.current": "選択中",
-  "servers.switched": "切り替えました"
+  "servers.switched": "切り替えました",
+  "formats.htmlTrustedPreview.label": "信頼済み HTML プレビューを提供",
+  "formats.htmlTrustedPreview.description": ".html プレビューの上に「信頼済みプレビューを有効化」コントロールを表示します。オフのときはすべてのプレビューがスクリプトを遮断したサンドボックスのままで、コントロールは表示されません",
+  "servers.refresh": "更新",
+  "servers.refreshNamed": "「{{name}}」を更新"
 }

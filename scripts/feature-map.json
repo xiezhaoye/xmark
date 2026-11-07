@@ -114,7 +114,9 @@
         "src/plugins/undoIntegrity",
         "src/utils/tableParser.ts",
         "src/utils/stringWidth.ts",
-        "src/utils/wordSegmentation.ts"
+        "src/utils/wordSegmentation.ts",
+        "src/components/PreviewZoom",
+        "src/hooks/useWindowZoom.ts"
       ],
       "flag": "markdown.splitViewByDefault",
       "flagDefault": false,
@@ -556,7 +558,8 @@
         "src/utils/openPolicy.test.ts",
         "src/utils/dropPaths.test.ts",
         "src/utils/sidebarTextSize.ts",
-        "src/utils/sidebarTextSize.test.ts"
+        "src/utils/sidebarTextSize.test.ts",
+        "src/utils/fileMeta.ts"
       ],
       "flag": null,
       "flagDefault": null,
@@ -1046,7 +1049,8 @@
         "src/components/WorkspaceRail/ServerSwitcher.tsx",
         "src/pages/settings/ServersSettings.tsx",
         "src/pages/settings/ServerRow.tsx",
-        "src/pages/settings/serverProbes.ts"
+        "src/pages/settings/serverProbes.ts",
+        "src/hooks/useRemoteSelectionBridge.ts"
       ]
     },
     {

@@ -342,5 +342,12 @@
   "toc.empty": "제목 없음",
   "unparseable.tooDeeplyNested": "이 문서는 {{depth}}단계까지 중첩되어 있습니다. WYSIWYG는 최대 {{limit}}단계까지 지원하므로 소스 모드로 열었습니다.",
   "unparseable.parseFailed": "이 문서를 WYSIWYG로 표시할 수 없어 소스 모드로 열었습니다.",
-  "splitPane.viewMode.edit": "편집"
+  "splitPane.viewMode.edit": "편집",
+  "preview.zoom": "미리보기 확대/축소",
+  "preview.zoomIn": "글자 크게 (→)",
+  "preview.zoomOut": "글자 작게 (←)",
+  "preview.zoomReset": "100%로 재설정",
+  "media.previousImage": "이전 이미지",
+  "media.nextImage": "다음 이미지",
+  "media.keyboardHint": "← → 로 이미지 이동"
 }

@@ -847,5 +847,9 @@
   "servers.error.badAddress": "Indirizzo o token incompleti",
   "servers.local": "Questo Mac",
   "servers.current": "Attuale",
-  "servers.switched": "Server cambiato"
+  "servers.switched": "Server cambiato",
+  "formats.htmlTrustedPreview.label": "Offri anteprima HTML attendibile",
+  "formats.htmlTrustedPreview.description": "Mostra il controllo «abilita anteprima attendibile» sopra le anteprime .html. Disattivato, ogni anteprima resta in sandbox con gli script bloccati e il controllo non compare mai",
+  "servers.refresh": "Aggiorna",
+  "servers.refreshNamed": "Aggiorna «{{name}}»"
 }

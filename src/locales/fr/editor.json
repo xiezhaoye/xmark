@@ -342,5 +342,12 @@
   "toc.empty": "Aucun titre",
   "unparseable.tooDeeplyNested": "Ce document comporte {{depth}} niveaux d'imbrication ; le mode WYSIWYG en accepte au plus {{limit}}, il a donc été ouvert en mode Source.",
   "unparseable.parseFailed": "Ce document n'a pas pu être affiché en WYSIWYG ; il a donc été ouvert en mode Source.",
-  "splitPane.viewMode.edit": "Modifier"
+  "splitPane.viewMode.edit": "Modifier",
+  "preview.zoom": "Zoom de l'aperçu",
+  "preview.zoomIn": "Texte plus grand (→)",
+  "preview.zoomOut": "Texte plus petit (←)",
+  "preview.zoomReset": "Réinitialiser à 100 %",
+  "media.previousImage": "Image précédente",
+  "media.nextImage": "Image suivante",
+  "media.keyboardHint": "Utilisez ← → pour passer d'une image à l'autre"
 }

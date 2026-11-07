@@ -847,5 +847,9 @@
   "servers.error.badAddress": "Adresse oder Token ist unvollständig",
   "servers.local": "Dieser Mac",
   "servers.current": "Aktuell",
-  "servers.switched": "Gewechselt"
+  "servers.switched": "Gewechselt",
+  "formats.htmlTrustedPreview.label": "Vertrauenswürdige HTML-Vorschau anbieten",
+  "formats.htmlTrustedPreview.description": "Zeigt die Steuerung „Vertrauenswürdige Vorschau aktivieren“ über .html-Vorschauen. Aus lässt jede Vorschau in der Sandbox mit blockierten Skripten, und die Steuerung erscheint nie",
+  "servers.refresh": "Aktualisieren",
+  "servers.refreshNamed": "„{{name}}“ aktualisieren"
 }

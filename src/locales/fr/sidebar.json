@@ -93,5 +93,7 @@
   "remote.saving": "Enregistrement…",
   "remote.saved": "Enregistré",
   "remote.saveFailed": "Échec de l'enregistrement",
-  "remote.unsaved": "Non enregistré"
+  "remote.unsaved": "Non enregistré",
+  "remote.sourceMode": "Source",
+  "remote.previewMode": "Aperçu"
 }

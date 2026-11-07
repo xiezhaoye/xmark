@@ -847,5 +847,9 @@
   "servers.error.badAddress": "La dirección o el token están incompletos",
   "servers.local": "Este Mac",
   "servers.current": "Actual",
-  "servers.switched": "Cambiado"
+  "servers.switched": "Cambiado",
+  "formats.htmlTrustedPreview.label": "Ofrecer vista previa HTML de confianza",
+  "formats.htmlTrustedPreview.description": "Muestra el control «activar vista previa de confianza» sobre las vistas previas .html. Desactivado mantiene toda vista previa en el sandbox con los scripts bloqueados, y el control nunca aparece",
+  "servers.refresh": "Actualizar",
+  "servers.refreshNamed": "Actualizar «{{name}}»"
 }

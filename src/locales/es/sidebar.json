@@ -93,5 +93,7 @@
   "remote.saving": "Guardando…",
   "remote.saved": "Guardado",
   "remote.saveFailed": "Error al guardar",
-  "remote.unsaved": "Sin guardar"
+  "remote.unsaved": "Sin guardar",
+  "remote.sourceMode": "Código",
+  "remote.previewMode": "Vista previa"
 }

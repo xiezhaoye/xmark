@@ -93,5 +93,7 @@
   "remote.saving": "正在儲存…",
   "remote.saved": "已儲存",
   "remote.saveFailed": "儲存失敗",
-  "remote.unsaved": "未儲存"
+  "remote.unsaved": "未儲存",
+  "remote.sourceMode": "原始碼",
+  "remote.previewMode": "預覽"
 }

@@ -346,5 +346,8 @@
   "toc.empty": "沒有標題",
   "unparseable.tooDeeplyNested": "此文件巢狀了 {{depth}} 層，WYSIWYG 模式最多支援 {{limit}} 層，因此已以原始碼模式開啟。",
   "unparseable.parseFailed": "此文件無法在 WYSIWYG 模式下顯示，因此已以原始碼模式開啟。",
-  "splitPane.viewMode.edit": "編輯"
+  "splitPane.viewMode.edit": "編輯",
+  "media.previousImage": "上一張圖片",
+  "media.nextImage": "下一張圖片",
+  "media.keyboardHint": "使用 ← → 切換圖片"
 }

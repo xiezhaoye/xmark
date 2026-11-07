@@ -342,5 +342,12 @@
   "toc.empty": "見出しがありません",
   "unparseable.tooDeeplyNested": "このドキュメントは {{depth}} 階層までネストされています。WYSIWYG で表示できるのは {{limit}} 階層までのため、ソースモードで開きました。",
   "unparseable.parseFailed": "このドキュメントは WYSIWYG で表示できなかったため、ソースモードで開きました。",
-  "splitPane.viewMode.edit": "編集"
+  "splitPane.viewMode.edit": "編集",
+  "preview.zoom": "プレビューのズーム",
+  "preview.zoomIn": "文字を大きく (→)",
+  "preview.zoomOut": "文字を小さく (←)",
+  "preview.zoomReset": "100% に戻す",
+  "media.previousImage": "前の画像",
+  "media.nextImage": "次の画像",
+  "media.keyboardHint": "← → で画像を切り替え"
 }

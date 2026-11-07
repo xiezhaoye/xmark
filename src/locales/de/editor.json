@@ -342,5 +342,12 @@
   "toc.empty": "Keine Überschriften",
   "unparseable.tooDeeplyNested": "Dieses Dokument ist {{depth}} Ebenen tief verschachtelt; WYSIWYG unterstützt bis zu {{limit}}, daher wurde es im Quelltextmodus geöffnet.",
   "unparseable.parseFailed": "Dieses Dokument konnte nicht in WYSIWYG angezeigt werden und wurde daher im Quelltextmodus geöffnet.",
-  "splitPane.viewMode.edit": "Bearbeiten"
+  "splitPane.viewMode.edit": "Bearbeiten",
+  "preview.zoom": "Vorschau-Zoom",
+  "preview.zoomIn": "Größerer Text (→)",
+  "preview.zoomOut": "Kleinerer Text (←)",
+  "preview.zoomReset": "Auf 100 % zurücksetzen",
+  "media.previousImage": "Vorheriges Bild",
+  "media.nextImage": "Nächstes Bild",
+  "media.keyboardHint": "Mit ← → zwischen Bildern wechseln"
 }

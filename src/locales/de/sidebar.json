@@ -93,5 +93,7 @@
   "remote.saving": "Speichern…",
   "remote.saved": "Gespeichert",
   "remote.saveFailed": "Speichern fehlgeschlagen",
-  "remote.unsaved": "Ungespeichert"
+  "remote.unsaved": "Ungespeichert",
+  "remote.sourceMode": "Quelle",
+  "remote.previewMode": "Vorschau"
 }

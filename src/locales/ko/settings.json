@@ -847,5 +847,9 @@
   "servers.error.badAddress": "주소 또는 토큰이 불완전합니다",
   "servers.local": "이 Mac",
   "servers.current": "현재",
-  "servers.switched": "전환했습니다"
+  "servers.switched": "전환했습니다",
+  "formats.htmlTrustedPreview.label": "신뢰할 수 있는 HTML 미리보기 제공",
+  "formats.htmlTrustedPreview.description": ".html 미리보기 위에 '신뢰할 수 있는 미리보기 사용' 컨트롤을 표시합니다. 끄면 모든 미리보기가 스크립트가 차단된 샌드박스로 유지되며 컨트롤이 나타나지 않습니다",
+  "servers.refresh": "새로 고침",
+  "servers.refreshNamed": "“{{name}}” 새로 고침"
 }

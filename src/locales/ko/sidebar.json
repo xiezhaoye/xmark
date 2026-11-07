@@ -93,5 +93,7 @@
   "remote.saving": "저장 중…",
   "remote.saved": "저장됨",
   "remote.saveFailed": "저장 실패",
-  "remote.unsaved": "저장 안 됨"
+  "remote.unsaved": "저장 안 됨",
+  "remote.sourceMode": "소스",
+  "remote.previewMode": "미리보기"
 }

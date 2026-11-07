@@ -849,5 +849,7 @@
   "servers.error.badAddress": "位址或權杖不完整",
   "servers.local": "本機",
   "servers.current": "目前",
-  "servers.switched": "切換成功"
+  "servers.switched": "切換成功",
+  "servers.refresh": "重新整理",
+  "servers.refreshNamed": "重新整理「{{name}}」"
 }

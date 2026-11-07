@@ -847,5 +847,9 @@
   "servers.error.badAddress": "L’adresse ou le jeton est incomplet",
   "servers.local": "Ce Mac",
   "servers.current": "Actuel",
-  "servers.switched": "Serveur changé"
+  "servers.switched": "Serveur changé",
+  "formats.htmlTrustedPreview.label": "Proposer un aperçu HTML de confiance",
+  "formats.htmlTrustedPreview.description": "Affiche le contrôle « activer l'aperçu de confiance » au-dessus des aperçus .html. Désactivé, chaque aperçu reste isolé avec les scripts bloqués, et le contrôle n'apparaît jamais",
+  "servers.refresh": "Actualiser",
+  "servers.refreshNamed": "Actualiser « {{name}} »"
 }

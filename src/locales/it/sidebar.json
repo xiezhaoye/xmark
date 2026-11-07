@@ -93,5 +93,7 @@
   "remote.saving": "Salvataggio…",
   "remote.saved": "Salvato",
   "remote.saveFailed": "Salvataggio non riuscito",
-  "remote.unsaved": "Non salvato"
+  "remote.unsaved": "Non salvato",
+  "remote.sourceMode": "Sorgente",
+  "remote.previewMode": "Anteprima"
 }
