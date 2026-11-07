@@ -194,6 +194,10 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
   // first attempt. A new document is a new mount (see `RemoteViewer`).
   const [state, setState] = useState<DocState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // Owned here, not by the editor: switching edit → preview → edit must not
+  // throw away what was typed. Null until the first keystroke, so the field
+  // starts as the loaded text.
+  const [draft, setDraft] = useState<string | null>(null);
 
   useEffect(() => {
     // Only the async callbacks below set state: the reset is the remount.
@@ -239,7 +243,16 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
 
   if (ext === "html" || ext === "htm") {
     if (mode === "edit") {
-      return <RemoteSourceEditor rootId={rootId} relPath={relPath} text={file.text} onSaved={handleSaved} />;
+      return (
+        <RemoteSourceEditor
+          rootId={rootId}
+          relPath={relPath}
+          text={file.text}
+          value={draft ?? file.text}
+          onChange={setDraft}
+          onSaved={handleSaved}
+        />
+      );
     }
     return mode === "source" ? <SourceView text={file.text} ext={ext} /> : <HtmlView text={file.text} />;
   }
@@ -254,6 +267,8 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
           rootId={rootId}
           relPath={relPath}
           text={file.text}
+          value={draft ?? file.text}
+          onChange={setDraft}
           onSaved={handleSaved}
           renderPreview={(draft) => (
             <RemoteMarkdown rootId={rootId} relPath={relPath} text={draft} onOpenDoc={openDoc} />
@@ -273,7 +288,16 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
     return <div className="remote-md">{rendered}</div>;
   }
   if (mode === "edit") {
-    return <RemoteSourceEditor rootId={rootId} relPath={relPath} text={file.text} onSaved={handleSaved} />;
+    return (
+      <RemoteSourceEditor
+        rootId={rootId}
+        relPath={relPath}
+        text={file.text}
+        value={draft ?? file.text}
+        onChange={setDraft}
+        onSaved={handleSaved}
+      />
+    );
   }
   return <SourceView text={file.text} ext={ext} />;
 }

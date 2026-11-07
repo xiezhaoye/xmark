@@ -1,10 +1,10 @@
 /**
  * RemoteSourceEditor — write a remote document back to the machine that serves it.
  *
- * Purpose: the reader can now edit. The draft lives here, the write goes
- * through `saveDocument` (the same authenticated, contained route as every
- * read), and the parent's copy is updated on success so the preview and a
- * later mode switch show what was saved.
+ * Purpose: the reader can now edit. The parent owns the draft (so a glance at
+ * the preview does not discard it), the write goes through `saveDocument` (the
+ * same authenticated, contained route as every read), and the parent's copy is
+ * updated on success so the preview and a later mode switch show what was saved.
  *
  * Key decisions:
  *   - **A plain textarea, not the local editor.** The local CodeMirror surface
@@ -19,8 +19,7 @@
  *     looking at. The chord is also handled on the textarea for the case where
  *     the menu does not consume it.
  *   - **Unsaved is visible, not modal.** A status line says 未保存 / 已保存 /
- *     保存失败; leaving the mode drops the draft, which is stated before the
- *     keystroke rather than after it.
+ *     保存失败; leaving the mode keeps the draft, switching documents does not.
  *
  * @coordinates-with services/remoteServers/browse.ts — saveDocument
  * @coordinates-with services/commands/fileCommands.ts — ⌘S routing
@@ -43,15 +42,28 @@ export interface RemoteSourceEditorProps {
   relPath: string;
   /** The document as loaded; also the base the dirty check compares against. */
   text: string;
+  /**
+   * The draft, owned by the parent so a mode switch (edit → preview → edit)
+   * does not throw away what the user typed. `null` means "not editing yet".
+   */
+  value: string;
+  onChange: (value: string) => void;
   /** The saved text, so the parent's preview and reload state see it. */
   onSaved: (text: string, info: { size: number; mtime: number }) => void;
   /** Markdown's rendered pane beside the draft; absent for source-only kinds. */
   renderPreview?: ((draft: string) => ReactNode) | undefined;
 }
 
-export function RemoteSourceEditor({ rootId, relPath, text, onSaved, renderPreview }: RemoteSourceEditorProps) {
+export function RemoteSourceEditor({
+  rootId,
+  relPath,
+  text,
+  value,
+  onChange,
+  onSaved,
+  renderPreview,
+}: RemoteSourceEditorProps) {
   const { t } = useTranslation("sidebar");
-  const [value, setValue] = useState(text);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const savingRef = useRef(false);
   // The menu handler runs outside React's render, so it reads the draft from
@@ -60,7 +72,7 @@ export function RemoteSourceEditor({ rootId, relPath, text, onSaved, renderPrevi
 
   const save = useCallback(async () => {
     if (savingRef.current) return;
-    const draft = inputRef.current?.value ?? "";
+    const draft = inputRef.current?.value ?? value;
     if (draft === text) return;
     savingRef.current = true;
     setSaveState("saving");
@@ -76,7 +88,7 @@ export function RemoteSourceEditor({ rootId, relPath, text, onSaved, renderPrevi
     } finally {
       savingRef.current = false;
     }
-  }, [onSaved, relPath, rootId, text]);
+  }, [onSaved, relPath, rootId, text, value]);
 
   useEffect(() => {
     registerActiveRemoteSave(() => {
@@ -127,7 +139,7 @@ export function RemoteSourceEditor({ rootId, relPath, text, onSaved, renderPrevi
             aria-label={t("remote.sourceMode")}
             value={value}
             onChange={(event) => {
-              setValue(event.target.value);
+              onChange(event.target.value);
               setSaveState("idle");
             }}
             onKeyDown={(event) => {

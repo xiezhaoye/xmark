@@ -247,7 +247,9 @@ function MainRegion({ serverId }: { serverId: string }) {
   const [mode, setMode] = useState<RemoteViewMode>("preview");
   if (modeKey !== docKey) {
     setModeKey(docKey);
-    setMode("preview");
+    // The first mode is what the kind opens in: rendered for markdown/HTML,
+    // source for the other text kinds (which have no preview).
+    setMode(modes[0] ?? "preview");
   }
   useRemoteFind(bodyRef, `${docKey}:${mode}`);
 
