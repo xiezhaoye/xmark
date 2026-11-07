@@ -16,6 +16,7 @@
 import { registerCommands, type CommandDefinition } from "@/services/commands/CommandBus";
 import { handleSave, handleSaveAs, handleMoveTo, handleSaveAllQuit } from "@/services/files/fileSave";
 import { handleNew, handleOpen } from "@/services/navigation/fileOpen";
+import { saveActiveRemoteDocument } from "@/services/remoteServers/activeSave";
 import i18n from "@/i18n";
 
 /** Owner token the whole file-command batch registers under (HMR-safe, atomic). */
@@ -27,7 +28,15 @@ const wl = (ctx: Ctx): string => ctx.windowLabel ?? "main";
 /** Build the file lifecycle command specs (pure — no registration). */
 function buildFileCommandSpecs(): CommandDefinition[] {
   const defs: Array<[string, (windowLabel: string) => void | Promise<void>]> = [
-    ["file.save", handleSave],
+    // A remote document being edited owns ⌘S while it is open: the local tab
+    // behind the remote surface is not what the user is looking at.
+    [
+      "file.save",
+      (windowLabel) => {
+        if (saveActiveRemoteDocument()) return;
+        return handleSave(windowLabel);
+      },
+    ],
     ["file.saveAs", handleSaveAs],
     ["file.moveTo", handleMoveTo],
     ["file.saveAllQuit", handleSaveAllQuit],

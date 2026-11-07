@@ -1,6 +1,6 @@
 /**
  * The remote browser's data loading: groups, one tree level at a time, a
- * document, an image.
+ * document, an image — and the one write, an edited document saved back.
  *
  * Purpose: keep every `invoke` out of the components, so a render never has a
  * side effect and a failure always becomes a message a panel can show. Each
@@ -20,8 +20,10 @@ import {
   remoteFailureKey,
   remoteTree,
   remoteWorkspaces,
+  remoteWriteFile,
   type RemoteAsset,
   type RemoteFile,
+  type RemoteWriteResult,
 } from "./client";
 import i18n from "@/i18n";
 
@@ -89,6 +91,17 @@ export async function loadDocument(rootId: string, relPath: string): Promise<Rem
     useRemoteBrowserStore.setState({ doc: { rootId, relPath, kind: "error" } });
     throw error;
   }
+}
+
+/** Write an edited remote document back. Throws with the same failure vocabulary. */
+export async function saveDocument(
+  rootId: string,
+  relPath: string,
+  text: string,
+): Promise<RemoteWriteResult> {
+  const { connection } = useRemoteBrowserStore.getState();
+  if (!connection) throw new Error("not connected to a server");
+  return remoteWriteFile(connection, rootId, relPath, text);
 }
 
 /** An image's bytes, ready for a blob URL. */

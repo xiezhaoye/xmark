@@ -88,5 +88,10 @@
   "explorer.viewColumns": "分欄",
   "explorer.sortByName": "依名稱排序",
   "explorer.sortByModified": "依修改日期排序",
-  "explorer.sortBySize": "依大小排序"
+  "explorer.sortBySize": "依大小排序",
+  "remote.save": "儲存",
+  "remote.saving": "正在儲存…",
+  "remote.saved": "已儲存",
+  "remote.saveFailed": "儲存失敗",
+  "remote.unsaved": "未儲存"
 }

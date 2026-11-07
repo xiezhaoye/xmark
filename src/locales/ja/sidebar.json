@@ -88,5 +88,10 @@
   "explorer.viewColumns": "カラム",
   "explorer.sortByName": "名前で並べ替え",
   "explorer.sortByModified": "更新日時で並べ替え",
-  "explorer.sortBySize": "サイズで並べ替え"
+  "explorer.sortBySize": "サイズで並べ替え",
+  "remote.save": "保存",
+  "remote.saving": "保存中…",
+  "remote.saved": "保存しました",
+  "remote.saveFailed": "保存に失敗しました",
+  "remote.unsaved": "未保存"
 }

@@ -90,5 +90,10 @@
   "explorer.viewColumns": "Columns",
   "explorer.sortByName": "Sort by name",
   "explorer.sortByModified": "Sort by modified date",
-  "explorer.sortBySize": "Sort by size"
+  "explorer.sortBySize": "Sort by size",
+  "remote.save": "Save",
+  "remote.saving": "Saving…",
+  "remote.saved": "Saved",
+  "remote.saveFailed": "Save failed",
+  "remote.unsaved": "Unsaved"
 }

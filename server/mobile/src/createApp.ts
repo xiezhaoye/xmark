@@ -1,5 +1,6 @@
 /**
- * The mobile server's HTTP app: auth in front, read-only routes behind.
+ * The mobile server's HTTP app: auth in front, reader routes behind — plus the
+ * one write route a paired desktop uses to save an edited document.
  *
  * CORS is off unless the caller passes a non-empty `corsOrigins` (the web
  * build's origin list, from `XMARK_MOBILE_CORS_ORIGINS`). With no list the
@@ -37,8 +38,9 @@ export interface AppDeps {
   readBytes?: ReadBytes;
 }
 
-const ALLOWED_METHODS = "GET, OPTIONS";
-const ALLOWED_HEADERS = "Authorization";
+/** Writing a document back is a JSON POST; every other route stays a GET. */
+const ALLOWED_METHODS = "GET, POST, OPTIONS";
+const ALLOWED_HEADERS = "Authorization, Content-Type";
 /** A configured share link makes `POST /api/shares` a JSON cross-origin call. */
 const SHARING_METHODS = "GET, POST, OPTIONS";
 const SHARING_HEADERS = "Authorization, Content-Type";

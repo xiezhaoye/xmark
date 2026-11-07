@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { writeFile } from "node:fs/promises";
+import { chmod, readFile, stat, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { makeTestApp, readJson } from "../testFixtures.testUtils";
 import { MAX_TEXT_BYTES } from "./file";
@@ -57,5 +57,62 @@ describe("GET /api/file", () => {
   it("returns 404 for a directory or a missing file", async () => {
     expect((await file("")).status).toBe(404);
     expect((await file("nope.md")).status).toBe(404);
+  });
+});
+
+describe("POST /api/file", () => {
+  const write = (rel: string, text: unknown, root = t.rootId) =>
+    t.app.request("/api/file", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ root, path: rel, text }),
+    });
+
+  it("writes the document atomically and reports its new size and mtime", async () => {
+    await writeFile(path.join(t.wiki, "note.md"), "old\n");
+    const res = await write("note.md", "# 新的标题\n正文\n");
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body.size).toBe(Buffer.byteLength("# 新的标题\n正文\n"));
+    expect(body.mtime).toBeGreaterThan(0);
+    expect(await readFile(path.join(t.wiki, "note.md"), "utf8")).toBe("# 新的标题\n正文\n");
+    // The route the reader uses sees the new text too.
+    expect((await readJson(await file("note.md"))).text).toBe("# 新的标题\n正文\n");
+  });
+
+  it("keeps the file's own mode", async () => {
+    await writeFile(path.join(t.wiki, "private.md"), "a");
+    await chmod(path.join(t.wiki, "private.md"), 0o600);
+    expect((await write("private.md", "b")).status).toBe(200);
+    expect((await stat(path.join(t.wiki, "private.md"))).mode & 0o777).toBe(0o600);
+  });
+
+  it("refuses a kind the reader cannot open", async () => {
+    await writeFile(path.join(t.wiki, "p.png"), "x");
+    expect((await write("p.png", "y")).status).toBe(415);
+  });
+
+  it("refuses a missing file, a directory and a traversal", async () => {
+    expect((await write("nope.md", "x")).status).toBe(404);
+    expect((await write("", "x")).status).toBe(400);
+    expect((await write("../outside.md", "x")).status).toBe(400);
+  });
+
+  it("refuses a malformed body and unknown roots", async () => {
+    const bad = await t.app.request("/api/file", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ root: t.rootId, path: "a.md" }),
+    });
+    expect(bad.status).toBe(400);
+    expect((await write("a.md", "x", "nope")).status).toBe(404);
+  });
+
+  it("refuses text over the cap", async () => {
+    await writeFile(path.join(t.wiki, "note.md"), "a");
+    const res = await write("note.md", "a".repeat(MAX_TEXT_BYTES + 1));
+    expect(res.status).toBe(413);
+    // The original is untouched.
+    expect(await readFile(path.join(t.wiki, "note.md"), "utf8")).toBe("a");
   });
 });

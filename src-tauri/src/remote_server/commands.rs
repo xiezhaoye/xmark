@@ -6,14 +6,13 @@
 //! tailnet. Commands are thin — destination check, request, decode — so the
 //! protocol lives in one place per route (`transport`, `types`).
 //!
-//! Nothing here writes: every route is a `GET`, and the server behind it is
-//! read-only too.
+//! One command writes (`remote_write_file`); every other route is a `GET`.
 
 use crate::command_error::{CommandError, ErrorCode};
 
 use super::transport::{target, Target, REQUEST_TIMEOUT};
 use super::types::{
-    AssetReply, FileReply, HealthReply, RemoteConnection, TreeReply, WorkspacesReply,
+    AssetReply, FileReply, HealthReply, RemoteConnection, TreeReply, WorkspacesReply, WriteReply,
     MAX_ASSET_BYTES, MAX_TEXT_BYTES,
 };
 
@@ -99,6 +98,32 @@ pub async fn remote_asset(
         .get_bytes("/api/asset", &path_query(&root_id, &path), token, MAX_ASSET_BYTES)
         .await?;
     Ok(AssetReply { content_type, bytes, etag })
+}
+
+/// `POST /api/file` — write a text document back to the paired server.
+///
+/// The user's own pairing token is the authorization, and the last write wins:
+/// no mtime precondition, no conflict dialog. The size is checked here as well
+/// as on the server, so an oversized draft never leaves this process.
+#[tauri::command]
+pub async fn remote_write_file(
+    conn: RemoteConnection,
+    root_id: String,
+    path: String,
+    text: String,
+) -> Result<WriteReply, CommandError> {
+    let token = require_token(&conn)?;
+    if text.len() > MAX_TEXT_BYTES {
+        return Err(too_large(MAX_TEXT_BYTES));
+    }
+    let t = target(&conn)?;
+    t.post_json(
+        "/api/file",
+        &serde_json::json!({ "root": root_id, "path": path, "text": text }),
+        token,
+        64 * 1024,
+    )
+    .await
 }
 
 fn too_large(limit: usize) -> CommandError {

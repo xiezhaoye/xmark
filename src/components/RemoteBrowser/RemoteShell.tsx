@@ -222,7 +222,7 @@ function RemoteModeToggle({
           className={`view-mode-toggle__btn${mode === value ? " view-mode-toggle__btn--active" : ""}`}
           onClick={() => onChange(value)}
         >
-          {t(`splitPane.viewMode.${value === "source" ? "source" : value === "split" ? "split" : "preview"}`)}
+          {t(`splitPane.viewMode.${value}`)}
         </button>
       ))}
     </div>

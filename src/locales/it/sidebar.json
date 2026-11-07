@@ -88,5 +88,10 @@
   "explorer.viewColumns": "Colonne",
   "explorer.sortByName": "Ordina per nome",
   "explorer.sortByModified": "Ordina per data",
-  "explorer.sortBySize": "Ordina per dimensione"
+  "explorer.sortBySize": "Ordina per dimensione",
+  "remote.save": "Salva",
+  "remote.saving": "Salvataggio…",
+  "remote.saved": "Salvato",
+  "remote.saveFailed": "Salvataggio non riuscito",
+  "remote.unsaved": "Non salvato"
 }

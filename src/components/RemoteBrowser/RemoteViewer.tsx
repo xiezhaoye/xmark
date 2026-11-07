@@ -20,7 +20,7 @@
  * @module components/RemoteBrowser/RemoteViewer
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileQuestion } from "lucide-react";
 import hljs from "highlight.js/lib/common";
@@ -29,6 +29,7 @@ import { failureText, loadDocument, loadImage } from "@/services/remoteServers/b
 import { asArrayBufferBacked } from "@/utils/binary";
 import { useRemoteBrowserStore } from "@/stores/remoteBrowserStore";
 import { RemoteMarkdown } from "./RemoteMarkdown";
+import { RemoteSourceEditor } from "./RemoteSourceEditor";
 import { RemoteError } from "./RemoteChrome";
 import "./remote-viewer.css";
 
@@ -125,9 +126,12 @@ function HtmlView({ text }: { text: string }) {
   return <iframe className="remote-html" sandbox="" srcDoc={srcdoc} title="HTML preview" referrerPolicy="no-referrer" />;
 }
 
-/** How a server document is shown. `split` is only meaningful for markdown:
- * the rendered page and its source side by side. */
-export type RemoteViewMode = "preview" | "split" | "source";
+/**
+ * How a server document is shown. `split` is only meaningful for markdown:
+ * the rendered page and its source side by side. `edit` writes the document
+ * back to the server; for markdown it keeps the rendered page beside the draft.
+ */
+export type RemoteViewMode = "preview" | "split" | "source" | "edit";
 
 export interface RemoteViewerProps {
   rootId: string;
@@ -136,12 +140,18 @@ export interface RemoteViewerProps {
   mode?: RemoteViewMode;
 }
 
-/** Which modes a path offers: markdown has all three, HTML two, the rest none. */
+/**
+ * Which modes a path offers: markdown all four, HTML three, other text source
+ * and edit. Images and kinds the server cannot serve offer none.
+ */
 export function remoteModesFor(relPath: string): RemoteViewMode[] {
   const ext = extOf(relPath);
-  if (["md", "markdown", "mdown", "mkd", "mdx"].includes(ext)) return ["preview", "split", "source"];
-  if (ext === "html" || ext === "htm") return ["preview", "source"];
-  return [];
+  if (SERVER_IMAGE_EXTS.has(ext) || !SERVER_TEXT_EXTS.has(ext)) return [];
+  if (["md", "markdown", "mdown", "mkd", "mdx"].includes(ext)) {
+    return ["preview", "split", "source", "edit"];
+  }
+  if (ext === "html" || ext === "htm") return ["preview", "source", "edit"];
+  return ["source", "edit"];
 }
 
 /**
@@ -203,6 +213,16 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
     };
   }, [rootId, relPath, attempt]);
 
+  // A save updates the loaded copy, so the preview and the next mode switch
+  // draw the text that is now on the server.
+  const handleSaved = useCallback((next: string, info: { size: number; mtime: number }) => {
+    setState((current) =>
+      current.status === "ready"
+        ? { status: "ready", file: { ...current.file, text: next, size: info.size, mtime: info.mtime } }
+        : current,
+    );
+  }, []);
+
   if (state.status === "loading") {
     return <p className="remote-viewer__empty">{t("remote.loading")}</p>;
   }
@@ -218,6 +238,9 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
   };
 
   if (ext === "html" || ext === "htm") {
+    if (mode === "edit") {
+      return <RemoteSourceEditor rootId={rootId} relPath={relPath} text={file.text} onSaved={handleSaved} />;
+    }
     return mode === "source" ? <SourceView text={file.text} ext={ext} /> : <HtmlView text={file.text} />;
   }
   if (file.kind === "markdown" || ext === "md" || ext === "markdown") {
@@ -225,6 +248,19 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
     // the same document, and sometimes the text is what you came for. `split`
     // puts both side by side — the same three states the local editor has.
     const rendered = <RemoteMarkdown rootId={rootId} relPath={relPath} text={file.text} onOpenDoc={openDoc} />;
+    if (mode === "edit") {
+      return (
+        <RemoteSourceEditor
+          rootId={rootId}
+          relPath={relPath}
+          text={file.text}
+          onSaved={handleSaved}
+          renderPreview={(draft) => (
+            <RemoteMarkdown rootId={rootId} relPath={relPath} text={draft} onOpenDoc={openDoc} />
+          )}
+        />
+      );
+    }
     if (mode === "source") return <SourceView text={file.text} ext={ext} />;
     if (mode === "split") {
       return (
@@ -235,6 +271,9 @@ function LoadedText({ rootId, relPath, ext, mode = "preview" }: RemoteViewerProp
       );
     }
     return <div className="remote-md">{rendered}</div>;
+  }
+  if (mode === "edit") {
+    return <RemoteSourceEditor rootId={rootId} relPath={relPath} text={file.text} onSaved={handleSaved} />;
   }
   return <SourceView text={file.text} ext={ext} />;
 }

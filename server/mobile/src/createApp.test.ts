@@ -81,8 +81,8 @@ describe("createApp with CORS origins", () => {
     const res = await app.request("/api/workspaces", preflight(WEB));
     expect(res.status).toBe(204);
     expect(res.headers.get("access-control-allow-origin")).toBe(WEB);
-    expect(res.headers.get("access-control-allow-methods")).toBe("GET, OPTIONS");
-    expect(res.headers.get("access-control-allow-headers")).toBe("Authorization");
+    expect(res.headers.get("access-control-allow-methods")).toBe("GET, POST, OPTIONS");
+    expect(res.headers.get("access-control-allow-headers")).toBe("Authorization, Content-Type");
     expect(res.headers.get("vary")).toBe("Origin");
     expect(res.headers.get("www-authenticate")).toBeNull();
   });
@@ -133,14 +133,14 @@ describe("createApp with CORS origins", () => {
 });
 
 describe("createApp CORS methods", () => {
-  it("grants POST and the JSON content type only when sharing is configured", async () => {
+  it("grants POST and the JSON content type, so a paired desktop can write a document", async () => {
     const plain = makeCorsApp([WEB]);
     const pre = await plain.request("/api/shares", {
       method: "OPTIONS",
       headers: { Origin: WEB, "Access-Control-Request-Method": "POST" },
     });
-    expect(pre.headers.get("access-control-allow-methods")).toBe("GET, OPTIONS");
-    expect(pre.headers.get("access-control-allow-headers")).toBe("Authorization");
+    expect(pre.headers.get("access-control-allow-methods")).toBe("GET, POST, OPTIONS");
+    expect(pre.headers.get("access-control-allow-headers")).toBe("Authorization, Content-Type");
 
     const sharing = createApp({
       tokens: { current: async () => "test-token" },

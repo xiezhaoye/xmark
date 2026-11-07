@@ -74,6 +74,13 @@ pub struct TreeReply {
     pub entries: Vec<TreeEntry>,
 }
 
+/// `/api/file` written back: the new size and mtime the server reports.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct WriteReply {
+    pub size: u64,
+    pub mtime: i64,
+}
+
 /// `/api/file`.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

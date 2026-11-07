@@ -59,6 +59,7 @@ macro_rules! all_commands {
             remote_server::commands::remote_workspaces,
             remote_server::commands::remote_tree,
             remote_server::commands::remote_file,
+            remote_server::commands::remote_write_file,
             remote_server::commands::remote_asset,
             external_editor::open_in_external_editor,
             third_party_notices::open_third_party_notices,

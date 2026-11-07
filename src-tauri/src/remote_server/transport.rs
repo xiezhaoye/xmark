@@ -120,6 +120,45 @@ impl Target {
         })
     }
 
+    /// `POST <route>` with a JSON body, then decode the JSON answer.
+    ///
+    /// The one write path in this module. It is a sibling of `get_json` rather
+    /// than a flag on it: a request that changes a file is worth being able to
+    /// grep for, and the token/redirect/no-proxy rules are shared by both.
+    pub(crate) async fn post_json<T: serde::de::DeserializeOwned, B: serde::Serialize + ?Sized>(
+        &self,
+        route: &str,
+        body: &B,
+        token: &str,
+        cap: usize,
+    ) -> Result<T, CommandError> {
+        let resp = self
+            .http
+            .post(format!("{}{route}", self.base()))
+            .bearer_auth(token)
+            .header("Accept", "application/json")
+            .json(body)
+            .send()
+            .await
+            .map_err(|e| failure(route, e))?;
+        let status = resp.status();
+        if !status.is_success() {
+            let body = read_capped(resp, 64 * 1024).await.unwrap_or_default();
+            return Err(refusal(route, status.as_u16(), &String::from_utf8_lossy(&body)));
+        }
+        let bytes = read_capped(resp, cap).await.map_err(|_| {
+            CommandError::new(
+                ErrorCode::InvalidInput,
+                format!("{route} answer is larger than the allowed limit"),
+            )
+            .with_i18n_key("errors.remoteServer.tooLarge")
+            .with_detail(serde_json::json!({ "limit": cap }))
+        })?;
+        serde_json::from_slice::<T>(&bytes).map_err(|e| {
+            CommandError::internal(format!("{route} answer was not the expected JSON: {e}"))
+        })
+    }
+
     /// `GET <route>` returning bytes and the response's content type.
     pub(crate) async fn get_bytes(
         &self,

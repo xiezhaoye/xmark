@@ -88,5 +88,10 @@
   "explorer.viewColumns": "Colonnes",
   "explorer.sortByName": "Trier par nom",
   "explorer.sortByModified": "Trier par date",
-  "explorer.sortBySize": "Trier par taille"
+  "explorer.sortBySize": "Trier par taille",
+  "remote.save": "Enregistrer",
+  "remote.saving": "Enregistrement…",
+  "remote.saved": "Enregistré",
+  "remote.saveFailed": "Échec de l'enregistrement",
+  "remote.unsaved": "Non enregistré"
 }

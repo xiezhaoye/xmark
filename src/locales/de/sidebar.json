@@ -88,5 +88,10 @@
   "explorer.viewColumns": "Spalten",
   "explorer.sortByName": "Nach Name sortieren",
   "explorer.sortByModified": "Nach Datum sortieren",
-  "explorer.sortBySize": "Nach Größe sortieren"
+  "explorer.sortBySize": "Nach Größe sortieren",
+  "remote.save": "Speichern",
+  "remote.saving": "Speichern…",
+  "remote.saved": "Gespeichert",
+  "remote.saveFailed": "Speichern fehlgeschlagen",
+  "remote.unsaved": "Ungespeichert"
 }

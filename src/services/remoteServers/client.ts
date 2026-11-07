@@ -1,6 +1,7 @@
 /**
  * The desktop's remote-server client: one thin `invoke` per route of the
- * mobile server's read-only API, plus the error vocabulary both surfaces share.
+ * mobile server's API — reader routes plus the single document write — and the
+ * error vocabulary both surfaces share.
  *
  * Purpose: the frontend must not `fetch` the server itself — the webview's CSP
  * forbids reaching an external origin — so every call is a Rust command
@@ -68,6 +69,12 @@ export interface RemoteFile {
   mtime: number;
 }
 
+/** What a written document reports back: its new size and modification time. */
+export interface RemoteWriteResult {
+  size: number;
+  mtime: number;
+}
+
 export interface RemoteAsset {
   contentType: string;
   bytes: number[] | Uint8Array;
@@ -100,6 +107,26 @@ export async function remoteFile(
   path: string,
 ): Promise<RemoteFile> {
   return invoke<RemoteFile>("remote_file", { ...conn(c), rootId, path });
+}
+
+/**
+ * `POST /api/file` — write a text document back to the paired server.
+ *
+ * Last write wins: the pairing token is the authorization and the server keeps
+ * no mtime precondition. The caller owns the draft; this is only the transport.
+ */
+export async function remoteWriteFile(
+  c: RemoteConnection,
+  rootId: string,
+  path: string,
+  text: string,
+): Promise<RemoteWriteResult> {
+  return invoke<RemoteWriteResult>("remote_write_file", {
+    ...conn(c),
+    rootId,
+    path,
+    text,
+  });
 }
 
 export async function remoteAsset(

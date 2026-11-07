@@ -88,5 +88,10 @@
   "explorer.viewColumns": "열",
   "explorer.sortByName": "이름순 정렬",
   "explorer.sortByModified": "수정한 날짜순 정렬",
-  "explorer.sortBySize": "크기순 정렬"
+  "explorer.sortBySize": "크기순 정렬",
+  "remote.save": "저장",
+  "remote.saving": "저장 중…",
+  "remote.saved": "저장됨",
+  "remote.saveFailed": "저장 실패",
+  "remote.unsaved": "저장 안 됨"
 }

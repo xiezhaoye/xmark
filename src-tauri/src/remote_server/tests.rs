@@ -16,7 +16,9 @@ use std::thread;
 
 use crate::command_error::ErrorCode;
 
-use super::commands::{remote_asset, remote_file, remote_health, remote_tree, remote_workspaces};
+use super::commands::{
+    remote_asset, remote_file, remote_health, remote_tree, remote_workspaces, remote_write_file,
+};
 use super::guard::is_allowed_host;
 use super::types::RemoteConnection;
 
@@ -330,4 +332,51 @@ fn the_guard_accepts_tailscale_and_the_caps_stay_put() {
     // silent regression.
     assert_eq!(super::types::MAX_TEXT_BYTES, 5 * 1024 * 1024);
     assert!(is_allowed_host("100.64.0.1"));
+}
+
+#[tokio::test]
+async fn writing_a_document_posts_the_root_path_and_text_with_the_token() {
+    let (port, handle, rx) = fake_server(vec![Reply::json(r#"{"size":7,"mtime":1793830037763}"#)]);
+    let reply = remote_write_file(conn(port), "root 1".into(), "文稿/笔记.md".into(), "新内容\n".into())
+        .await
+        .expect("write");
+    assert_eq!(reply.size, 7);
+    assert_eq!(reply.mtime, 1_793_830_037_763);
+    let head = rx.recv().expect("request recorded");
+    assert!(head.starts_with("POST /api/file "), "{head}");
+    assert!(head.contains(&format!("authorization: Bearer {TOKEN}")), "{head}");
+    assert!(head.contains("content-type: application/json"), "{head}");
+    assert!(head.contains("\"root\":\"root 1\""), "body must carry root: {head}");
+    handle.join().expect("server thread");
+}
+
+#[tokio::test]
+async fn a_draft_over_the_text_cap_is_refused_before_any_request() {
+    // No fake server: the point is that the oversized text never leaves here.
+    let err = remote_write_file(
+        RemoteConnection { host: "127.0.0.1".into(), port: 9, token: TOKEN.into() },
+        "root1".into(),
+        "big.txt".into(),
+        "x".repeat(super::types::MAX_TEXT_BYTES + 1),
+    )
+    .await
+    .expect_err("oversized draft must be refused");
+    assert_eq!(err.i18n_key(), Some("errors.remoteServer.tooLarge"));
+}
+
+#[tokio::test]
+async fn a_write_refusal_keeps_the_servers_reason() {
+    let (port, handle, _rx) = fake_server(vec![Reply {
+        status: 413,
+        content_type: "application/json",
+        body: br#"{"error":"too_large"}"#.to_vec(),
+        delay_ms: 0,
+    }]);
+    let err = remote_write_file(conn(port), "root1".into(), "a.md".into(), "x".into())
+        .await
+        .expect_err("413 must fail");
+    let detail = serde_json::to_value(&err).expect("serialize");
+    assert_eq!(detail["detail"]["status"], 413);
+    assert_eq!(detail["detail"]["remoteError"], "too_large");
+    handle.join().expect("server thread");
 }

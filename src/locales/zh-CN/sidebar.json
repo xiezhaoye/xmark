@@ -90,5 +90,10 @@
   "explorer.viewColumns": "分栏",
   "explorer.sortByName": "按名称排序",
   "explorer.sortByModified": "按修改日期排序",
-  "explorer.sortBySize": "按大小排序"
+  "explorer.sortBySize": "按大小排序",
+  "remote.save": "保存",
+  "remote.saving": "正在保存…",
+  "remote.saved": "已保存",
+  "remote.saveFailed": "保存失败",
+  "remote.unsaved": "未保存"
 }
