@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next";
 import { Save } from "lucide-react";
 import { saveDocument } from "@/services/remoteServers/browse";
 import { registerActiveRemoteSave } from "@/services/remoteServers/activeSave";
+import { ICON_SM } from "@/utils/iconSizes";
 import { remoteServerWarn } from "@/utils/debug";
 import "./remote-editor.css";
 
@@ -114,7 +115,7 @@ export function RemoteSourceEditor({ rootId, relPath, text, onSaved, renderPrevi
           onClick={() => void save()}
           title={`${t("remote.save")} (⌘S)`}
         >
-          <Save size={13} aria-hidden />
+          <Save size={ICON_SM} aria-hidden />
           {t("remote.save")}
         </button>
       </div>

@@ -118,7 +118,7 @@ function RemoteListHeader({
               onClick={() => onSort(column.key)}
             >
               <span>{t(column.label)}</span>
-              {active && (direction === "asc" ? <ArrowUp size={11} aria-hidden /> : <ArrowDown size={11} aria-hidden />)}
+              {active && (direction === "asc" ? <ArrowUp size={12} aria-hidden /> : <ArrowDown size={12} aria-hidden />)}
             </button>
           </div>
         );

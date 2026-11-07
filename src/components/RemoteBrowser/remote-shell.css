@@ -274,7 +274,7 @@
   padding: var(--space-half) 0;
   border: 0;
   background: none;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-family: var(--font-ui);
   font-size: var(--font-size-xs);
   font-weight: 500;
@@ -290,6 +290,11 @@
 .remote-tree__list-btn:hover,
 .remote-tree__list-cell--active .remote-tree__list-btn {
   color: var(--text-color);
+}
+
+.remote-tree__list-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
 }
 
 .remote-tree__row--list {
