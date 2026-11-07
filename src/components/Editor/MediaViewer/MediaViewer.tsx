@@ -23,6 +23,9 @@ import { replaceTabWithMediaFile } from "@/services/navigation/openMediaFile";
 import { imageSiblings, isImagePath, stepSibling } from "./imageSiblings";
 import "./MediaViewer.css";
 
+/** A stable empty list: a path mismatch must not hand `useCallback` a new array. */
+const NO_SIBLINGS: string[] = [];
+
 export interface MediaViewerProps {
   /** Active tab id — keyed the same way as the wysiwyg / split-pane surfaces. */
   tabId: string;
@@ -48,16 +51,23 @@ export function MediaViewer({ tabId }: MediaViewerProps) {
     (state) => state.documents?.[tabId]?.documentId ?? 0,
   );
 
-  const [siblings, setSiblings] = useState<string[]>([]);
+  // The list belongs to ONE path. Keying it lets a path change start from
+  // "nothing known" during render — an effect that cleared it first would paint
+  // the previous folder's arrows for a frame and is a cascading render besides.
+  const [siblingList, setSiblingList] = useState<{ path: string | null; list: string[] }>({
+    path: null,
+    list: [],
+  });
+  if (siblingList.path !== filePath) setSiblingList({ path: filePath, list: [] });
+  const siblings = siblingList.path === filePath ? siblingList.list : NO_SIBLINGS;
 
   // The folder's images, re-read when the shown file changes. A failure leaves
   // an empty list: no arrows, no hint, and the picture still renders.
   useEffect(() => {
     let live = true;
-    setSiblings([]);
     if (!filePath || !isImagePath(filePath)) return;
     void imageSiblings(filePath).then((list) => {
-      if (live) setSiblings(list);
+      if (live) setSiblingList({ path: filePath, list });
     });
     return () => {
       live = false;
