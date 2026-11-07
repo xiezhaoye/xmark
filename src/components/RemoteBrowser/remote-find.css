@@ -1,0 +1,28 @@
+/* The remote find bar: the shared FindBar in the bottom lane position, plus
+   the highlights it paints through the CSS Custom Highlight API. */
+
+.remote-find {
+  /* In flow at the foot of the remote column, where the local FindBar sits in
+     the editor's bottom lane. */
+  flex: 0 0 auto;
+  border-top: var(--border-thin) solid var(--border-color);
+  border-bottom: none;
+}
+
+/* The remote column is wider than a document; a 200px-minimum field would
+   stretch across it. */
+.remote-find .find-bar-input-group {
+  flex: 0 1 360px;
+}
+
+.remote-find .find-bar-count {
+  white-space: nowrap;
+}
+
+::highlight(remote-find) {
+  background-color: var(--search-match-color);
+}
+
+::highlight(remote-find-current) {
+  background-color: var(--search-match-active-color);
+}

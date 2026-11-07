@@ -37,7 +37,7 @@
  * @module components/RemoteBrowser/RemoteShell
  */
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderOpen, ListTree } from "lucide-react";
 import { useRemoteBrowserStore } from "@/stores/remoteBrowserStore";
@@ -54,6 +54,8 @@ import { RemoteError } from "./RemoteChrome";
 import { RemoteShellSection } from "./RemoteShellSection";
 import { RemoteTree } from "./RemoteTree";
 import { RemoteViewer, remoteModesFor, type RemoteViewMode } from "./RemoteViewer";
+import { RemoteFindBar } from "./RemoteFindBar";
+import { useRemoteFind } from "./useRemoteFind";
 import { PreviewZoomBar, usePreviewZoom } from "@/components/PreviewZoom/PreviewZoom";
 import "./remote-shell.css";
 
@@ -232,11 +234,20 @@ function MainRegion({ serverId }: { serverId: string }) {
   void useGroups(serverId);
 
   const modes = doc ? remoteModesFor(doc.relPath) : [];
+  // ⌘F searches the document the viewer has rendered, not the local tabs —
+  // see useRemoteFind for the DOM half of that contract.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // A different document starts at its rendered form, the way it opens
+  // locally. Adjusted during render (not in an effect) so the previous
+  // document's mode is never painted once for the new one.
+  const docKey = `${doc?.rootId ?? ""}:${doc?.relPath ?? ""}`;
+  const [modeKey, setModeKey] = useState(docKey);
   const [mode, setMode] = useState<RemoteViewMode>("preview");
-  // A different document starts at its rendered form, the way it opens locally.
-  useEffect(() => {
+  if (modeKey !== docKey) {
+    setModeKey(docKey);
     setMode("preview");
-  }, [doc?.rootId, doc?.relPath]);
+  }
+  useRemoteFind(bodyRef, `${docKey}:${mode}`);
 
   return (
     <div className="remote-viewer">
@@ -256,6 +267,7 @@ function MainRegion({ serverId }: { serverId: string }) {
           iframe's layout box, but the frame is a subdocument painted separately:
           it kept rendering at the old scale until the document was swapped. */}
       <div
+        ref={bodyRef}
         className="remote-viewer__body vm-scroll--thin"
         style={{ "--preview-zoom": String(previewZoom) } as CSSProperties}
       >
@@ -270,6 +282,7 @@ function MainRegion({ serverId }: { serverId: string }) {
           </p>
         )}
       </div>
+      <RemoteFindBar />
     </div>
   );
 }
