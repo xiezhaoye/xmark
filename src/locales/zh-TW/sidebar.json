@@ -79,5 +79,14 @@
   "remote.alert.tip": "提示",
   "remote.alert.important": "重要",
   "remote.alert.warning": "警告",
-  "remote.alert.caution": "謹慎"
+  "remote.alert.caution": "謹慎",
+  "explorer.name": "名稱",
+  "explorer.modified": "修改日期",
+  "explorer.size": "大小",
+  "explorer.viewStyle": "檔案檢視",
+  "explorer.viewList": "清單",
+  "explorer.viewColumns": "分欄",
+  "explorer.sortByName": "依名稱排序",
+  "explorer.sortByModified": "依修改日期排序",
+  "explorer.sortBySize": "依大小排序"
 }

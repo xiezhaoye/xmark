@@ -79,5 +79,14 @@
   "remote.alert.tip": "ヒント",
   "remote.alert.important": "重要",
   "remote.alert.warning": "警告",
-  "remote.alert.caution": "注意"
+  "remote.alert.caution": "注意",
+  "explorer.name": "名前",
+  "explorer.modified": "更新日時",
+  "explorer.size": "サイズ",
+  "explorer.viewStyle": "ファイル表示",
+  "explorer.viewList": "リスト",
+  "explorer.viewColumns": "カラム",
+  "explorer.sortByName": "名前で並べ替え",
+  "explorer.sortByModified": "更新日時で並べ替え",
+  "explorer.sortBySize": "サイズで並べ替え"
 }

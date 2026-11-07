@@ -66,7 +66,7 @@ describe("useFileTree — rescans are paced (#1357)", () => {
     const { result } = renderHook(() => useFileTree("/root", { excludeFolders: ["vendor"], showHidden: true }));
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(listings()).toHaveLength(1);
-    expect(listings()[0][1]).toEqual({ path: "/root", options: { excludeFolders: ["vendor"], showHidden: true } });
+    expect(listings()[0][1]).toEqual({ path: "/root", options: { excludeFolders: ["vendor"], showHidden: true, withMetadata: false } });
     expect(result.current.tree.map((n) => n.name)).toEqual(["docs", "readme.md"]);
     expect(result.current.tree[0].children?.map((n) => n.name)).toEqual(["a.md"]);
     expect(result.current.truncated).toBe(false);

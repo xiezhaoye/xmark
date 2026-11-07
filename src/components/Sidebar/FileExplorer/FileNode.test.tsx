@@ -30,6 +30,7 @@ function buildNode(opts: {
 }) {
   return {
     data: opts.data,
+    level: 0,
     isOpen: opts.isOpen,
     isEditing: false,
     isSelected: false,
@@ -258,5 +259,46 @@ describe("FileNode — inline rename", () => {
       "aria-label",
       "contextMenu.rename",
     );
+  });
+});
+
+describe("list view", () => {
+  function renderListRow(data: FileNodeType, level = 0) {
+    const node = { ...buildNode({ data, isOpen: false }), level };
+    return render(
+      <FileNode
+        node={node as any}
+        style={{ paddingLeft: level * 16 }}
+        dragHandle={undefined}
+        currentFilePath={null}
+        tree={{} as any}
+        preview={false as any}
+        listMode
+      />,
+    );
+  }
+
+  it("shows modified date and size in their columns", () => {
+    const modifiedMs = new Date(2026, 10, 7, 9, 23).getTime();
+    renderListRow({ id: "/a.md", name: "a.md", isFolder: false, size: 2048, modifiedMs });
+    expect(screen.getByText("a.md")).toBeInTheDocument();
+    expect(screen.getByText("2.0 KB")).toBeInTheDocument();
+    expect(screen.getByText("2026-11-07 09:23")).toBeInTheDocument();
+  });
+
+  it("keeps the depth indent inside the name cell, not across the row", () => {
+    renderListRow({ id: "/deep/a.md", name: "a.md", isFolder: false, size: 1 }, 2);
+    const row = screen.getByText("a.md").closest(".file-node") as HTMLElement;
+    expect(row).toHaveClass("file-node--list");
+    expect(row.style.paddingLeft).toBe("0px");
+    const cell = screen.getByText("a.md").closest(".file-node-name-cell") as HTMLElement;
+    expect(cell.style.paddingLeft).toBe("32px");
+  });
+
+  it("shows a dash for a folder's size and its modified date", () => {
+    const modifiedMs = new Date(2026, 0, 2, 3, 4).getTime();
+    renderListRow({ id: "/docs", name: "docs", isFolder: true, modifiedMs });
+    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByText("2026-01-02 03:04")).toBeInTheDocument();
   });
 });

@@ -43,6 +43,9 @@
  *     volumes, paths reached through symlinks. Re-listing the tree on focus
  *     guarantees the user sees external changes the moment they switch
  *     back to VMark, regardless of whether fs:changed fired.
+ *   - `withMetadata` is part of the listing request, not a follow-up stat per
+ *     file: the list view asks for size/mtime in the same walk, and switching
+ *     views re-lists once instead of costing a round trip per row.
  *
  * @coordinates-with FileExplorer.tsx — consumes the tree data and refresh callback
  * @coordinates-with components/Sidebar/FileExplorer/rescanScheduler.ts — decides when a scan runs
@@ -67,7 +70,7 @@ import { fileExplorerError } from "@/utils/debug";
 import { commandErrorMessage } from "@/services/commands/commandError";
 import { useRefreshOnWindowFocus } from "./useRefreshOnWindowFocus";
 
-type LoadOptions = FileTreeFilterOptions & { showExtensions: boolean };
+type LoadOptions = FileTreeFilterOptions & { showExtensions: boolean; withMetadata: boolean };
 
 /**
  * The whole tree under `rootPath`, in ONE round trip, every node carrying its
@@ -76,7 +79,11 @@ type LoadOptions = FileTreeFilterOptions & { showExtensions: boolean };
 async function listDirectoryTree(rootPath: string, options: LoadOptions): Promise<TreeListing> {
   const listing = await invoke<WireTreeListing>("list_directory_tree", {
     path: rootPath,
-    options: { excludeFolders: options.excludeFolders, showHidden: options.showHidden },
+    options: {
+      excludeFolders: options.excludeFolders,
+      showHidden: options.showHidden,
+      withMetadata: options.withMetadata,
+    },
   });
   return withAbsolutePaths(listing);
 }
@@ -100,9 +107,21 @@ function toNodes(entries: TreeEntry[], options: LoadOptions): FileNode[] {
     if (!shouldIncludeEntry(entry, options)) continue;
     if (entry.isDirectory) {
       if (entry.unreadable) fileExplorerError(" Failed to read directory:", entry.path);
-      nodes.push({ id: entry.path, name: entry.name, isFolder: true, children: toNodes(entry.children ?? [], options) });
+      nodes.push({
+        id: entry.path,
+        name: entry.name,
+        isFolder: true,
+        ...(entry.modifiedMs !== undefined ? { modifiedMs: entry.modifiedMs } : {}),
+        children: toNodes(entry.children ?? [], options),
+      });
     } else {
-      nodes.push({ id: entry.path, name: formatFileDisplayName(entry.name, options.showExtensions), isFolder: false });
+      nodes.push({
+        id: entry.path,
+        name: formatFileDisplayName(entry.name, options.showExtensions),
+        isFolder: false,
+        ...(entry.size !== undefined ? { size: entry.size } : {}),
+        ...(entry.modifiedMs !== undefined ? { modifiedMs: entry.modifiedMs } : {}),
+      });
     }
   }
   return nodes.sort(byFolderThenName);
@@ -129,6 +148,11 @@ interface UseFileTreeOptions {
   showExtensions?: boolean;
   /** Window label used as watchId for scoped file system events */
   watchId?: string;
+  /**
+   * Carry size and modified time on every node. The list view needs them; the
+   * tree does not, and they cost one stat per node.
+   */
+  withMetadata?: boolean;
 }
 
 /** Hook that loads and maintains a recursive file tree for a workspace directory with fs-event auto-refresh. */
@@ -142,6 +166,7 @@ export function useFileTree(
     showAllFiles = false,
     showExtensions = true,
     watchId = "main",
+    withMetadata = false,
   } = options;
   const [tree, setTree] = useState<FileNode[]>([]);
   // The root `tree` was listed for. A root-to-root switch used to render the
@@ -179,6 +204,7 @@ export function useFileTree(
         showHidden,
         showAllFiles,
         showExtensions,
+        withMetadata,
       };
       const listing = await listDirectoryTree(rootPath, loadOptions);
       // Diagnostics are gated on the SAME request id as the state updates.
@@ -215,7 +241,7 @@ export function useFileTree(
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- excludeFoldersKey is stable serialization
-  }, [rootPath, excludeFoldersKey, showHidden, showAllFiles, showExtensions]);
+  }, [rootPath, excludeFoldersKey, showHidden, showAllFiles, showExtensions, withMetadata]);
 
   // Load tree and setup watcher when rootPath changes
   useEffect(() => {

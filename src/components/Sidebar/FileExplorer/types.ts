@@ -11,8 +11,15 @@ export interface FileNode {
   id: string; // Full path
   name: string; // Display name (without extension for .md files)
   isFolder: boolean;
+  /** Bytes, files only. Present when the listing carried metadata (list view). */
+  size?: number;
+  /** Last modification, UNIX milliseconds. */
+  modifiedMs?: number;
   children?: FileNode[];
 }
+
+/** One level of a nested tree is indented by this many pixels per depth. */
+export const FILE_TREE_INDENT = 16;
 
 /**
  * Class applied to react-window's outer element — the file tree's ONE real
@@ -43,6 +50,8 @@ export interface DirectoryEntry {
   path: string;
   isDirectory: boolean;
   isHidden: boolean;
+  size?: number;
+  modifiedMs?: number;
 }
 
 /**

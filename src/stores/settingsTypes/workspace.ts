@@ -155,6 +155,13 @@ export interface GeneralSettings {
   workspaceRailWidth: number;
   /** The rail is folded to a narrow strip (only an expand button shows). */
   workspaceRailCollapsed: boolean;
+  /**
+   * File explorer presentation. "columns" is the indented tree this app has
+   * always drawn; "list" is Finder's list view — name / modified / size
+   * columns with sortable headers. Persisted globally so this Mac's explorer
+   * and a remote server's tree stay the same shape.
+   */
+  fileExplorerView: "columns" | "list";
   // File-name display
   // fix(#1224) — when true (default), the file tree and tab strip show the
   // name as it is on disk. Hiding the extension made `requirements.txt` read

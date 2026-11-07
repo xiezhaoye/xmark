@@ -79,5 +79,14 @@
   "remote.alert.tip": "Astuce",
   "remote.alert.important": "Important",
   "remote.alert.warning": "Avertissement",
-  "remote.alert.caution": "Attention"
+  "remote.alert.caution": "Attention",
+  "explorer.name": "Nom",
+  "explorer.modified": "Modifié le",
+  "explorer.size": "Taille",
+  "explorer.viewStyle": "Affichage des fichiers",
+  "explorer.viewList": "Liste",
+  "explorer.viewColumns": "Colonnes",
+  "explorer.sortByName": "Trier par nom",
+  "explorer.sortByModified": "Trier par date",
+  "explorer.sortBySize": "Trier par taille"
 }

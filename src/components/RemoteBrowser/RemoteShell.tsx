@@ -50,6 +50,7 @@ import { remoteLeadingColumns } from "@/shell/shellChrome";
 import { tooltipWithShortcut } from "@/utils/tooltipWithShortcut";
 import { CollapsedColumnStrip } from "@/components/shared/CollapsedColumnStrip";
 import { ServerSwitcher } from "@/components/WorkspaceRail/ServerSwitcher";
+import { ExplorerViewToggle } from "@/components/shared/ExplorerViewToggle";
 import { RemoteError } from "./RemoteChrome";
 import { RemoteShellSection } from "./RemoteShellSection";
 import { RemoteTree } from "./RemoteTree";
@@ -186,6 +187,7 @@ function SidebarRegion({ serverId }: { serverId: string }) {
       <div className="remote-sidebar__header">
         <ListTree size={14} aria-hidden="true" />
         <span className="remote-sidebar__title">{folder?.name ?? t("remote.files")}</span>
+        <ExplorerViewToggle />
       </div>
       <div className="remote-sidebar__body vm-scroll--thin">
         {status === "error" ? null : folder ? (

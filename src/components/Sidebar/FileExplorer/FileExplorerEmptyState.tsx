@@ -6,6 +6,7 @@
  * @module components/Sidebar/FileExplorer/FileExplorerEmptyState
  */
 import { Folder } from "lucide-react";
+import { ExplorerViewToggle } from "@/components/shared/ExplorerViewToggle";
 
 export function FileExplorerEmptyState({
   label,
@@ -28,6 +29,7 @@ export function FileExplorerWorkspaceHeader({ name }: { name: string | null }) {
     <div className="file-explorer-workspace-header">
       <Folder size={14} />
       <span className="file-explorer-workspace-name">{name}</span>
+      <ExplorerViewToggle />
     </div>
   );
 }

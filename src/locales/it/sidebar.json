@@ -79,5 +79,14 @@
   "remote.alert.tip": "Suggerimento",
   "remote.alert.important": "Importante",
   "remote.alert.warning": "Avviso",
-  "remote.alert.caution": "Attenzione"
+  "remote.alert.caution": "Attenzione",
+  "explorer.name": "Nome",
+  "explorer.modified": "Data modifica",
+  "explorer.size": "Dimensione",
+  "explorer.viewStyle": "Vista file",
+  "explorer.viewList": "Elenco",
+  "explorer.viewColumns": "Colonne",
+  "explorer.sortByName": "Ordina per nome",
+  "explorer.sortByModified": "Ordina per data",
+  "explorer.sortBySize": "Ordina per dimensione"
 }

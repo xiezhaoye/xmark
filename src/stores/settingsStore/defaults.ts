@@ -50,6 +50,7 @@ export const initialState: SettingsState = {
     workspaceRailCollapsed: false,
     // fix(#1224) — show the name that is on disk; hiding extensions is opt-in.
     showFileExtensions: true,
+    fileExplorerView: "columns",
     // First-run default derived from OS locale; persisted value from zustand/persist
     // overrides this via the merge hook below, so existing users are untouched.
     language: resolveInitialLanguage(),

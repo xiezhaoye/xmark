@@ -30,6 +30,10 @@
  *     across Files ↔ Outline ↔ History view switches via useFileExplorerOpenState, which
  *     snapshots uiStore at mount and mirrors toggles back.
  *   - Root element is a `navigation` ARIA landmark (labelled `aria.fileExplorer`).
+ *   - Two presentations of the same tree, one persisted preference: "columns"
+ *     is the indented tree, "list" is Finder's list — name / modified / size
+ *     with sortable headers. Sorting is a pure transform over the loaded tree
+ *     (`sortFileNodes`); only the list view asks the walker for metadata.
  *
  * @coordinates-with useTreeWiring.tsx — identity-stable Tree children/ref, measured height, scroller class
  * @coordinates-with useFileTree.ts — loads directory tree and watches for fs changes
@@ -39,7 +43,7 @@
  * @coordinates-with Sidebar.tsx — parent component that provides the ref
  * @module components/Sidebar/FileExplorer/FileExplorer
  */
-import { useRef, forwardRef, useImperativeHandle } from "react";
+import { useMemo, useRef, forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Tree, type TreeApi } from "react-arborist";
 import { useFileTree } from "./useFileTree";
@@ -61,6 +65,8 @@ import { useQuickLookHotkey } from "./useQuickLookHotkey";
 import { useExplorerContextMenu } from "./useExplorerContextMenu";
 import { useExplorerActionWiring } from "./useExplorerActionWiring";
 import type { FileNode as FileNodeType } from "./types";
+import { FileExplorerListHeader } from "./FileExplorerListHeader";
+import { sortFileNodes, type ExplorerSortKey, type SortDirection } from "./sortFileNodes";
 import "./FileExplorer.css";
 
 // Stable empty array reference to avoid re-renders
@@ -94,6 +100,13 @@ export const FileExplorer = forwardRef<FileExplorerHandle, FileExplorerProps>(
   const rowHeight = sidebarRowHeight(useSettingsStore((s) => s.appearance.sidebarFontSize ?? 14));
   const windowLabel = useWindowLabel();
 
+  // One persisted preference, shared with the remote tree.
+  const listMode = useSettingsStore((state) => (state.general.fileExplorerView ?? "columns") === "list");
+  const [sort, setSort] = useState<{ key: ExplorerSortKey; direction: SortDirection }>({
+    key: "name",
+    direction: "asc",
+  });
+
   const treeRef = useRef<TreeApi<FileNodeType> | null>(null);
   const handleQuickLookKeyDown = useQuickLookHotkey(treeRef);
 
@@ -108,7 +121,7 @@ export const FileExplorer = forwardRef<FileExplorerHandle, FileExplorerProps>(
     treeRef,
   );
   // Identity-stable Tree wiring — see useTreeWiring's header (#1187).
-  const { setTreeContainer, renderNode, treeHeight, scrollerClassName, treeElRef } = useTreeWiring(currentFilePath);
+  const { setTreeContainer, renderNode, treeHeight, scrollerClassName, treeElRef } = useTreeWiring(currentFilePath, listMode);
 
   // Persisted folder open state — preserved across sidebar view-mode switches
   // (react-arborist unmounts on viewMode change, losing internal state otherwise).
@@ -121,7 +134,22 @@ export const FileExplorer = forwardRef<FileExplorerHandle, FileExplorerProps>(
     showAllFiles,
     showExtensions,
     watchId: windowLabel,
+    withMetadata: listMode,
   });
+
+  // The loader sorts by name; the list view can reorder each level without a
+  // rescan, so sorting is a pure transform over the cached tree.
+  const sortedTree = useMemo(
+    () => sortFileNodes(tree, sort.key, sort.direction),
+    [tree, sort.key, sort.direction],
+  );
+  const handleSort = (key: ExplorerSortKey) => {
+    setSort((current) =>
+      current.key === key
+        ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
+        : { key, direction: "asc" },
+    );
+  };
 
   // Restore the incoming instance's saved scroll once tree data is in
   // — ONCE per instance, not on every watcher refresh (see the
@@ -170,8 +198,11 @@ export const FileExplorer = forwardRef<FileExplorerHandle, FileExplorerProps>(
   return (
     <div className="file-explorer" role="navigation" aria-label={t("aria.fileExplorer")}>
       <FileExplorerWorkspaceHeader name={isWorkspaceMode ? workspaceName : null} />
+      {listMode && (
+        <FileExplorerListHeader sortKey={sort.key} direction={sort.direction} onSort={handleSort} />
+      )}
       <div
-        className="file-explorer-tree"
+        className={listMode ? "file-explorer-tree file-explorer-tree--list" : "file-explorer-tree"}
         ref={setTreeContainer}
         onContextMenu={handleContextMenu}
         onKeyDown={handleQuickLookKeyDown}
@@ -190,7 +221,7 @@ export const FileExplorer = forwardRef<FileExplorerHandle, FileExplorerProps>(
           key={workspaceInstanceId ?? "window"}
           ref={treeRef}
           className={scrollerClassName}
-          data={tree}
+          data={sortedTree}
           openByDefault={false}
           initialOpenState={initialOpenState}
           width="100%"

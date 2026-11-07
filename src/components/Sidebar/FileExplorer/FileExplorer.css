@@ -212,3 +212,89 @@
 .file-explorer-tree [data-drop-position="after"]::after {
   bottom: 0;
 }
+
+/* ---- List view (Finder's list) ------------------------------------------
+ * Three tracks shared by the header and every row, so a label sits over its
+ * value. Rows stay virtualized by react-arborist; only their internals change.
+ * The list view has no horizontal padding on the sizing frame: the header and
+ * the rows carry the same inset, which is what keeps their grids aligned. */
+
+.file-explorer-tree--list {
+  padding: var(--space-1) 0;
+}
+
+.file-explorer-list-header {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) 96px 64px;
+  column-gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-thin) solid var(--border-color);
+}
+
+.file-explorer-list-header__cell {
+  min-width: 0;
+}
+
+.file-explorer-list-header__btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-px);
+  padding: var(--space-half) 0;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.file-explorer-list-header__cell:last-child .file-explorer-list-header__btn {
+  justify-content: flex-end;
+}
+
+.file-explorer-list-header__btn:hover,
+.file-explorer-list-header__cell--active .file-explorer-list-header__btn {
+  color: var(--text-color);
+}
+
+.file-explorer-list-header__btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.file-node--list {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 96px 64px;
+  column-gap: var(--space-2);
+  padding: var(--space-half) var(--space-2);
+}
+
+.file-node--list .file-node-name-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.file-node--list .file-node-name {
+  min-width: 0;
+}
+
+.file-node--list .file-node-modified,
+.file-node--list .file-node-size {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-node--list .file-node-size {
+  text-align: right;
+}

@@ -240,3 +240,82 @@
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
 }
+
+/* ---- List view in the remote column --------------------------------------
+ * The same three tracks as the local explorer, in the remote column's own
+ * type size. The header sticks to the top of the scroller: a long folder keeps
+ * its sort controls reachable without scrolling back. */
+
+.remote-sidebar__title {
+  flex: 1;
+}
+
+.remote-tree__list-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 60px;
+  column-gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-thin) solid var(--border-color);
+  background: var(--bg-color);
+}
+
+.remote-tree__list-cell {
+  min-width: 0;
+}
+
+.remote-tree__list-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-px);
+  padding: var(--space-half) 0;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.remote-tree__list-cell:last-child .remote-tree__list-btn {
+  justify-content: flex-end;
+}
+
+.remote-tree__list-btn:hover,
+.remote-tree__list-cell--active .remote-tree__list-btn {
+  color: var(--text-color);
+}
+
+.remote-tree__row--list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 60px;
+  column-gap: var(--space-2);
+  padding-left: 0;
+}
+
+.remote-tree__name-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.remote-tree__row--list .remote-tree__modified,
+.remote-tree__row--list .remote-tree__size {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.remote-tree__row--list .remote-tree__size {
+  text-align: right;
+}

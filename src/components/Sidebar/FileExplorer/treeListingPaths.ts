@@ -16,6 +16,9 @@
  *     different file to the explorer.
  *   - A payload without the prefix or the separator is a contract break and
  *     throws, which the explorer reports as a failed listing.
+ *   - `size` / `modifiedMs` (present only when the list view asked for
+ *     metadata) ride along with the rest of the node; rebuilding a path never
+ *     drops them.
  *
  * @coordinates-with src-tauri/src/files/tree_walk.rs — produces the wire form
  * @coordinates-with useFileTree.ts — sole caller
@@ -29,6 +32,8 @@ interface WireTreeEntry {
   isDirectory: boolean;
   isHidden: boolean;
   unreadable?: boolean;
+  size?: number;
+  modifiedMs?: number;
   children?: WireTreeEntry[];
 }
 

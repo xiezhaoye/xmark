@@ -42,6 +42,7 @@ fn never_descends_the_always_skipped_directories_nor_the_users_exclusions() {
     let options = TreeOptions {
         exclude_folders: vec!["vendor".into()],
         show_hidden: true,
+        with_metadata: false,
     };
     let listing = list_directory_tree_blocking(root.to_str().unwrap(), &options).unwrap();
     // Listed (so the user can see they exist), but never read into.
@@ -80,6 +81,7 @@ fn hidden_directories_are_pruned_unless_hidden_entries_are_shown() {
         &TreeOptions {
             exclude_folders: vec![],
             show_hidden: true,
+            with_metadata: false,
         },
     )
     .unwrap();
@@ -297,4 +299,30 @@ fn the_root_prefix_matches_how_join_spells_each_root() {
     assert_eq!(root_prefix("C:/ws"), r"C:/ws\");
     assert_eq!(root_prefix(r"C:\"), r"C:\");
     assert_eq!(root_prefix("C:"), "C:");
+}
+
+#[test]
+fn metadata_is_opt_in_and_carries_size_and_modified_time() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("a.md"), "hello").unwrap();
+    fs::create_dir(root.join("folder")).unwrap();
+
+    let plain =
+        list_directory_tree_blocking(root.to_str().unwrap(), &TreeOptions::default()).unwrap();
+    let file = find(&plain.entries, "a.md");
+    assert_eq!(file.size, None, "the tree view must not pay for stats");
+    assert_eq!(file.modified_ms, None);
+
+    let options = TreeOptions {
+        with_metadata: true,
+        ..TreeOptions::default()
+    };
+    let listed = list_directory_tree_blocking(root.to_str().unwrap(), &options).unwrap();
+    let file = find(&listed.entries, "a.md");
+    assert_eq!(file.size, Some(5));
+    assert!(file.modified_ms.unwrap_or(0) > 0);
+    let folder = find(&listed.entries, "folder");
+    assert_eq!(folder.size, None, "a folder size is not a file size");
+    assert!(folder.modified_ms.unwrap_or(0) > 0);
 }

@@ -1,0 +1,40 @@
+/* Explorer view toggle: two small icon buttons, the active one on the accent
+   wash — the same selection profile as the view-mode toggle. */
+
+.explorer-view-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: var(--space-px);
+  padding: var(--space-px);
+  border: var(--border-thin) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+}
+
+.explorer-view-toggle__btn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.explorer-view-toggle__btn:hover:not(.explorer-view-toggle__btn--active) {
+  background: var(--hover-bg);
+  color: var(--text-color);
+}
+
+.explorer-view-toggle__btn--active {
+  background: var(--accent-bg);
+  color: var(--text-color);
+}
+
+.explorer-view-toggle__btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}

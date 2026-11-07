@@ -19,6 +19,10 @@
  *
  * @coordinates-with FileExplorer.tsx — sole consumer
  * @coordinates-with useObservedHeight.ts — supplies the height, must not be re-created per render
+ * `listMode` is part of the row component's identity: flipping it must hand
+ * react-arborist a new renderer, or the rows keep the shapes they were
+ * mounted with.
+ *
  * @coordinates-with types.ts — FILE_TREE_SCROLLER_CLASS, the real scroller's name
  * @module components/Sidebar/FileExplorer/useTreeWiring
  */
@@ -43,7 +47,7 @@ export interface TreeWiring {
 }
 
 /** Owns the identity-stable Tree wiring; see the module header for why it matters. */
-export function useTreeWiring(currentFilePath: string | null): TreeWiring {
+export function useTreeWiring(currentFilePath: string | null, listMode = false): TreeWiring {
   const treeElRef = useRef<HTMLDivElement | null>(null);
   const [treeContainerRef, treeHeight] = useObservedHeight<HTMLDivElement>();
 
@@ -57,9 +61,9 @@ export function useTreeWiring(currentFilePath: string | null): TreeWiring {
 
   const renderNode = useCallback(
     (props: NodeRendererProps<FileNodeType>) => (
-      <FileNode {...props} currentFilePath={currentFilePath} />
+      <FileNode {...props} currentFilePath={currentFilePath} listMode={listMode} />
     ),
-    [currentFilePath],
+    [currentFilePath, listMode],
   );
 
   return {

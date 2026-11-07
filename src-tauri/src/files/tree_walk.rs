@@ -27,6 +27,10 @@
 //!   - An unreadable SUBdirectory renders as an empty folder flagged `unreadable`
 //!     (one TCC-denied folder must not blank the tree); an unreadable ROOT is the
 //!     command's error, so the user is told rather than shown an empty workspace.
+//!   - Size and mtime are OPT-IN (`TreeOptions::with_metadata`). The list view
+//!     needs them to fill and sort its columns; the tree view does not, and a stat
+//!     per node over a 50k-entry root is the kind of cost that is invisible until
+//!     it is not.
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -48,6 +52,14 @@ pub struct TreeEntry {
     /// The directory could not be read (permission, TCC, vanished): shown empty.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub unreadable: bool,
+    /// Size in bytes, files only. Present only when the caller asked for
+    /// metadata: the list view needs it, the tree does not, and a stat per
+    /// node over a 50k-file root is not free.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
+    /// Last modification time, UNIX milliseconds. Folders carry it too.
+    #[serde(rename = "modifiedMs", skip_serializing_if = "Option::is_none")]
+    pub modified_ms: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub children: Option<Vec<TreeEntry>>,
 }
@@ -63,6 +75,10 @@ pub struct TreeOptions {
     /// flag; the client decides whether to show them.
     #[serde(default)]
     pub show_hidden: bool,
+    /// Carry size and modified time on every node. The list view sorts and
+    /// shows them; the tree view does not, and the stats cost O(nodes).
+    #[serde(default)]
+    pub with_metadata: bool,
 }
 
 /// The walk's result: the root's children and whether a bound was hit.
@@ -141,11 +157,27 @@ impl Walk<'_> {
             let name = entry.file_name().to_string_lossy().to_string();
             let is_directory = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
             let is_hidden = crate::files::tree::compute_is_hidden(&name, &entry);
+            let (size, modified_ms) = if self.options.with_metadata {
+                match entry.metadata() {
+                    Ok(meta) => (
+                        if is_directory { None } else { Some(meta.len()) },
+                        meta.modified()
+                            .ok()
+                            .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                            .map(|elapsed| elapsed.as_millis() as i64),
+                    ),
+                    Err(_) => (None, None),
+                }
+            } else {
+                (None, None)
+            };
             let mut node = TreeEntry {
                 name,
                 is_directory,
                 is_hidden,
                 unreadable: false,
+                size,
+                modified_ms,
                 children: None,
             };
             if is_directory && self.descends(&node.name, is_hidden) {

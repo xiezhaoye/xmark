@@ -79,5 +79,14 @@
   "remote.alert.tip": "팁",
   "remote.alert.important": "중요",
   "remote.alert.warning": "경고",
-  "remote.alert.caution": "주의"
+  "remote.alert.caution": "주의",
+  "explorer.name": "이름",
+  "explorer.modified": "수정한 날짜",
+  "explorer.size": "크기",
+  "explorer.viewStyle": "파일 보기",
+  "explorer.viewList": "목록",
+  "explorer.viewColumns": "열",
+  "explorer.sortByName": "이름순 정렬",
+  "explorer.sortByModified": "수정한 날짜순 정렬",
+  "explorer.sortBySize": "크기순 정렬"
 }
