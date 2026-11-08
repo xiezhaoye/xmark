@@ -50,6 +50,8 @@ export interface RemoteBrowserState {
   /** `${serverId}\u0000${rootId}\u0000${relPath}` → one directory level. */
   levels: Record<string, LevelState>;
   expanded: Record<string, boolean>;
+  /** List files the viewer cannot open too ("show all files", as locally). */
+  showAllFiles: boolean;
   /** Bumped on every open, so a stale document answer is dropped. */
   seq: number;
 }
@@ -63,6 +65,11 @@ interface RemoteBrowserActions {
   selectRoot: (rootId: string) => void;
   setLevel: (key: string, level: LevelState) => void;
   setExpanded: (key: string, expanded: boolean) => void;
+  /** Fold every folder, keeping the loaded levels. */
+  collapseAll: () => void;
+  /** Forget every loaded level; the caller reloads the root it is showing. */
+  resetTree: () => void;
+  setShowAllFiles: (show: boolean) => void;
   openDoc: (doc: RemoteDoc | null) => number;
 }
 
@@ -81,6 +88,7 @@ const INITIAL: RemoteBrowserState = {
   doc: null,
   levels: {},
   expanded: {},
+  showAllFiles: false,
   seq: 0,
 };
 
@@ -95,7 +103,8 @@ export const useRemoteBrowserStore = create<RemoteBrowserState & RemoteBrowserAc
           // `useGroups` loads on. Stamping `"loading"` here would satisfy the
           // status gate with a request nobody ever issued, and every region
           // would spin on `remote.loading` forever.
-          { ...INITIAL, serverId, connection },
+          // The "show all files" preference is the reader's, not the server's.
+          { ...INITIAL, serverId, connection, showAllFiles: s.showAllFiles },
     ),
   close: () => set({ ...INITIAL }),
 
@@ -105,6 +114,9 @@ export const useRemoteBrowserStore = create<RemoteBrowserState & RemoteBrowserAc
 
   setLevel: (key, level) => set((s) => ({ levels: { ...s.levels, [key]: level } })),
   setExpanded: (key, expanded) => set((s) => ({ expanded: { ...s.expanded, [key]: expanded } })),
+  collapseAll: () => set({ expanded: {} }),
+  resetTree: () => set({ levels: {}, expanded: {} }),
+  setShowAllFiles: (showAllFiles) => set({ showAllFiles }),
   openDoc: (doc) => {
     const seq = get().seq + 1;
     set({ doc, seq });

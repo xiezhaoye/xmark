@@ -66,3 +66,21 @@ describe("GET /api/tree", () => {
     expect((await readJson(res)).error).toBe(error);
   });
 });
+
+describe("GET /api/tree?all=1", () => {
+  it("includes files the reader cannot show, labelled other", async () => {
+    const body = await readJson(await tree(`root=${t.rootId}&all=1`));
+    expect(body.entries.map((e: { name: string; kind: string }) => [e.name, e.kind])).toEqual([
+      ["Archive", "dir"],
+      ["笔记", "dir"],
+      ["clip.mp4", "other"],
+      ["data.json", "text"],
+      ["note2.md", "markdown"],
+      ["note10.md", "markdown"],
+      ["pic.png", "image"],
+    ]);
+    // Hidden entries and always-skipped folders stay out either way.
+    expect(body.entries.map((e: { name: string }) => e.name)).not.toContain(".hidden.md");
+    expect(body.entries.map((e: { name: string }) => e.name)).not.toContain("node_modules");
+  });
+});

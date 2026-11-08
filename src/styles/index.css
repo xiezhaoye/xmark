@@ -614,6 +614,7 @@ body {
 }
 .split-pane-editor:hover > .editor-overlay,
 .editor-container:hover > .editor-overlay,
+.remote-viewer:hover > .editor-overlay,
 .editor-overlay:focus-within {
   opacity: 1;
   pointer-events: auto;

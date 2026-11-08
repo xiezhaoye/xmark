@@ -1,7 +1,7 @@
 /**
  * The desktop's remote-server client: one thin `invoke` per route of the
- * mobile server's API — reader routes plus the single document write — and the
- * error vocabulary both surfaces share.
+ * mobile server's API — reader routes plus the document write and entry
+ * creation — and the error vocabulary both surfaces share.
  *
  * Purpose: the frontend must not `fetch` the server itself — the webview's CSP
  * forbids reaching an external origin — so every call is a Rust command
@@ -97,8 +97,26 @@ export async function remoteTree(
   c: RemoteConnection,
   rootId: string,
   path: string,
+  all = false,
 ): Promise<RemoteTree> {
-  return invoke<RemoteTree>("remote_tree", { ...conn(c), rootId, path });
+  return invoke<RemoteTree>("remote_tree", { ...conn(c), rootId, path, all });
+}
+
+/** `POST /api/entry` — an empty file or a folder, created inside a shared dir. */
+export async function remoteCreateEntry(
+  c: RemoteConnection,
+  rootId: string,
+  dir: string,
+  name: string,
+  kind: "file" | "dir",
+): Promise<RemoteTreeEntry> {
+  return invoke<RemoteTreeEntry>("remote_create_entry", {
+    ...conn(c),
+    rootId,
+    dir,
+    name,
+    kind,
+  });
 }
 
 export async function remoteFile(

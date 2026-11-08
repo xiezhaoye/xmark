@@ -17,7 +17,8 @@ use std::thread;
 use crate::command_error::ErrorCode;
 
 use super::commands::{
-    remote_asset, remote_file, remote_health, remote_tree, remote_workspaces, remote_write_file,
+    remote_asset, remote_create_entry, remote_file, remote_health, remote_tree, remote_workspaces,
+    remote_write_file,
 };
 use super::guard::is_allowed_host;
 use super::types::RemoteConnection;
@@ -148,7 +149,7 @@ async fn a_non_2xx_keeps_its_status_and_the_servers_error_name() {
         body: br#"{"error":"not_found"}"#.to_vec(),
         delay_ms: 0,
     }]);
-    let err = remote_tree(conn(port), "root1".into(), "docs".into())
+    let err = remote_tree(conn(port), "root1".into(), "docs".into(), false)
         .await
         .expect_err("404 must fail");
     assert_eq!(err.code(), ErrorCode::Network);
@@ -162,7 +163,7 @@ async fn a_non_2xx_keeps_its_status_and_the_servers_error_name() {
 #[tokio::test]
 async fn the_tree_query_carries_root_and_path_percent_encoded() {
     let (port, handle, rx) = fake_server(vec![Reply::json(r#"{"path":"文稿","entries":[]}"#)]);
-    let reply = remote_tree(conn(port), "root 1".into(), "文稿/笔记.md".into())
+    let reply = remote_tree(conn(port), "root 1".into(), "文稿/笔记.md".into(), false)
         .await
         .expect("tree");
     assert_eq!(reply.path, "文稿");
@@ -378,5 +379,34 @@ async fn a_write_refusal_keeps_the_servers_reason() {
     let detail = serde_json::to_value(&err).expect("serialize");
     assert_eq!(detail["detail"]["status"], 413);
     assert_eq!(detail["detail"]["remoteError"], "too_large");
+    handle.join().expect("server thread");
+}
+
+#[tokio::test]
+async fn the_tree_all_flag_adds_the_query_parameter() {
+    let (port, handle, rx) = fake_server(vec![Reply::json(r#"{"path":"","entries":[]}"#)]);
+    remote_tree(conn(port), "root1".into(), "docs".into(), true)
+        .await
+        .expect("tree");
+    let head = rx.recv().expect("request recorded");
+    assert!(head.starts_with("GET /api/tree?root=root1&path=docs&all=1 "), "{head}");
+    handle.join().expect("server thread");
+}
+
+#[tokio::test]
+async fn creating_an_entry_posts_root_dir_name_and_kind() {
+    let (port, handle, rx) = fake_server(vec![Reply::json(
+        r#"{"name":"新笔记.md","kind":"markdown","relPath":"笔记/新笔记.md","size":0,"mtime":123}"#,
+    )]);
+    let entry = remote_create_entry(conn(port), "root1".into(), "笔记".into(), "新笔记.md".into(), "file".into())
+        .await
+        .expect("create");
+    assert_eq!(entry.rel_path, "笔记/新笔记.md");
+    assert_eq!(entry.kind, "markdown");
+    assert_eq!(entry.size, Some(0));
+    let head = rx.recv().expect("request recorded");
+    assert!(head.starts_with("POST /api/entry "), "{head}");
+    assert!(head.contains("\"dir\":\"笔记\""), "{head}");
+    assert!(head.contains("\"kind\":\"file\""), "{head}");
     handle.join().expect("server thread");
 }

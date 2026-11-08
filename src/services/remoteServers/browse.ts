@@ -1,6 +1,7 @@
 /**
  * The remote browser's data loading: groups, one tree level at a time, a
- * document, an image — and the one write, an edited document saved back.
+ * document, an image — the writes (an edited document saved back, an empty
+ * file or folder created), and the bulk tree actions' loader.
  *
  * Purpose: keep every `invoke` out of the components, so a render never has a
  * side effect and a failure always becomes a message a panel can show. Each
@@ -18,6 +19,7 @@ import {
   remoteAsset,
   remoteFile,
   remoteFailureKey,
+  remoteCreateEntry,
   remoteTree,
   remoteWorkspaces,
   remoteWriteFile,
@@ -60,7 +62,9 @@ export async function loadLevel(rootId: string, path: string, force = false): Pr
   if (!force && levels[key]?.status === "ready") return;
   setLevel(key, { status: "loading" });
   try {
-    const tree = await remoteTree(connection, rootId, path);
+    // The reader's "show all files" reaches the server: only it can list the
+    // entries the viewer cannot open, and listing them is what the toggle means.
+    const tree = await remoteTree(connection, rootId, path, useRemoteBrowserStore.getState().showAllFiles);
     if (useRemoteBrowserStore.getState().serverId !== serverId) return;
     setLevel(key, { status: "ready", entries: tree.entries });
   } catch (error) {
@@ -91,6 +95,19 @@ export async function loadDocument(rootId: string, relPath: string): Promise<Rem
     useRemoteBrowserStore.setState({ doc: { rootId, relPath, kind: "error" } });
     throw error;
   }
+}
+
+/** Create an empty file or a folder, then reload the directory it landed in. */
+export async function createEntry(
+  rootId: string,
+  dir: string,
+  name: string,
+  kind: "file" | "dir",
+): Promise<void> {
+  const { connection } = useRemoteBrowserStore.getState();
+  if (!connection) throw new Error("not connected to a server");
+  await remoteCreateEntry(connection, rootId, dir, name, kind);
+  await loadLevel(rootId, dir, true);
 }
 
 /** Write an edited remote document back. Throws with the same failure vocabulary. */

@@ -1,9 +1,11 @@
 /**
- * `GET /api/tree?root&path` — one directory level, lazily.
+ * `GET /api/tree?root&path[&all=1]` — one directory level, lazily.
  *
  * Folders first, then files, each in natural order (`note2` before
- * `note10`). Hidden entries, always-skipped folders, symlinks and files the
- * phone cannot show are left out — the same rules `/api/file` enforces.
+ * `note10`). Hidden entries, always-skipped folders and symlinks are left
+ * out. Files the caller cannot show are left out too, unless `all=1`: the
+ * desktop's "show all files" wants the unknown ones listed (it shows a
+ * cannot-preview card), while the phone never sets it.
  *
  * @module routes/tree
  */
@@ -17,7 +19,7 @@ import { apiError, resolveTarget } from "./target";
 
 interface TreeEntry {
   name: string;
-  kind: "dir" | FileKind;
+  kind: "dir" | FileKind | "other";
   relPath: string;
   size?: number;
   mtime?: number;
@@ -31,6 +33,7 @@ export function registerTree(app: Hono, registry: RegistrySource): void {
     if (target instanceof Response) return target;
     if (!target.stats.isDirectory()) return apiError(c, 404, "not_found");
 
+    const all = c.req.query("all") === "1";
     const dirents = await readdir(target.abs, { withFileTypes: true });
     const dirs: TreeEntry[] = [];
     const files: TreeEntry[] = [];
@@ -43,10 +46,10 @@ export function registerTree(app: Hono, registry: RegistrySource): void {
         continue;
       }
       const kind = d.isFile() ? classifyFile(d.name) : null;
-      if (!kind) continue;
+      if (!kind && !all) continue;
       try {
         const s = await stat(path.join(target.abs, d.name));
-        files.push({ name, kind, relPath, size: s.size, mtime: Math.round(s.mtimeMs) });
+        files.push({ name, kind: kind ?? "other", relPath, size: s.size, mtime: Math.round(s.mtimeMs) });
       } catch {
         // Vanished between readdir and stat.
       }

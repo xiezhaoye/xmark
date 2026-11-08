@@ -15,8 +15,9 @@
  */
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import * as path from "node:path";
 import { classifyFile } from "../fileKinds";
 import type { RegistrySource } from "../registry";
 import { apiError, resolveByRel, resolveTarget } from "./target";
@@ -44,6 +45,21 @@ function parseWrite(raw: unknown): WriteBody | null {
   return { root, path: rel, text };
 }
 
+/** One entry name: no separators, no dot segments, no NUL, bounded. */
+function validEntryName(name: unknown): name is string {
+  return (
+    typeof name === "string" &&
+    name.length > 0 &&
+    name.length <= 255 &&
+    name !== "." &&
+    name !== ".." &&
+    !name.startsWith(".") &&
+    !name.includes("/") &&
+    !name.includes("\\") &&
+    !name.includes("\u0000")
+  );
+}
+
 /** A kind the reader can open can be written back; images and PDFs cannot. */
 function isWritableKind(abs: string): boolean {
   const kind = classifyFile(abs);
@@ -66,6 +82,42 @@ export function registerFile(app: Hono, registry: RegistrySource): void {
       return apiError(c, 415, "not_utf8");
     }
     return c.json({ text, kind: kind === "markdown" ? "markdown" : "text", size: target.stats.size, mtime: Math.round(target.stats.mtimeMs) });
+  });
+
+  // Create an empty file or a folder in a shared directory. The tree view's
+  // "New File"/"New Folder" is the only caller; a name may not leave the
+  // directory, and an existing entry is refused rather than overwritten.
+  app.post("/api/entry", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as
+      | { root?: unknown; dir?: unknown; name?: unknown; kind?: unknown }
+      | null;
+    if (!body || typeof body.root !== "string" || typeof body.dir !== "string") {
+      return apiError(c, 400, "bad_request");
+    }
+    if (body.kind !== "file" && body.kind !== "dir") return apiError(c, 400, "bad_request");
+    if (!validEntryName(body.name)) return apiError(c, 400, "bad_name");
+
+    const parent = await resolveByRel(registry, body.root, body.dir);
+    if (parent instanceof Response) return parent;
+    if (!parent.stats.isDirectory()) return apiError(c, 404, "not_found");
+
+    const abs = path.join(parent.abs, body.name);
+    try {
+      if (body.kind === "dir") await mkdir(abs);
+      else await writeFile(abs, "", { flag: "wx" });
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      return code === "EEXIST" ? apiError(c, 409, "exists") : apiError(c, 409, "create_failed");
+    }
+    const after = await stat(abs);
+    const relPath = parent.rel ? `${parent.rel}/${body.name}` : body.name;
+    return c.json({
+      name: body.name,
+      kind: body.kind === "dir" ? "dir" : (classifyFile(body.name) ?? "other"),
+      relPath,
+      size: after.size,
+      mtime: Math.round(after.mtimeMs),
+    });
   });
 
   // Bounded WHILE the body is read: a forged or absent Content-Length must not

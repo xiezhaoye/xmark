@@ -116,3 +116,64 @@ describe("POST /api/file", () => {
     expect(await readFile(path.join(t.wiki, "note.md"), "utf8")).toBe("a");
   });
 });
+
+describe("POST /api/entry", () => {
+  const create = (dir: string, name: string, kind: unknown, root = t.rootId) =>
+    t.app.request("/api/entry", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ root, dir, name, kind }),
+    });
+
+  it("creates an empty file and a folder", async () => {
+    const file = await create("", "fresh.md", "file");
+    expect(file.status).toBe(200);
+    expect(await readJson(file)).toEqual({
+      name: "fresh.md",
+      kind: "markdown",
+      relPath: "fresh.md",
+      size: 0,
+      mtime: expect.any(Number),
+    });
+    expect(await readFile(path.join(t.wiki, "fresh.md"), "utf8")).toBe("");
+
+    const dir = await create("", "fresh-dir", "dir");
+    expect(dir.status).toBe(200);
+    expect((await readJson(dir)).kind).toBe("dir");
+    expect((await stat(path.join(t.wiki, "fresh-dir"))).isDirectory()).toBe(true);
+
+    const nested = await create("fresh-dir", "inside.txt", "file");
+    expect((await readJson(nested)).relPath).toBe("fresh-dir/inside.txt");
+  });
+
+  it("refuses an existing entry instead of overwriting it", async () => {
+    await writeFile(path.join(t.wiki, "taken.md"), "keep me");
+    const res = await create("", "taken.md", "file");
+    expect(res.status).toBe(409);
+    expect((await readJson(res)).error).toBe("exists");
+    expect(await readFile(path.join(t.wiki, "taken.md"), "utf8")).toBe("keep me");
+  });
+
+  it.each([
+    ["empty name", "", "file", 400, "bad_name"],
+    ["dot name", ".", "file", 400, "bad_name"],
+    ["parent", "..", "dir", 400, "bad_name"],
+    ["hidden", ".secret", "file", 400, "bad_name"],
+    ["slash", "a/b.md", "file", 400, "bad_name"],
+    ["backslash", "a\\b.md", "file", 400, "bad_name"],
+  ])("%s → %i %s", async (_label, name, kind, status, error) => {
+    const res = await create("", name, kind);
+    expect(res.status).toBe(status);
+    expect((await readJson(res)).error).toBe(error);
+  });
+
+  it("refuses a missing parent directory", async () => {
+    const res = await create("nope", "x.md", "file");
+    expect(res.status).toBe(404);
+    expect((await readJson(res)).error).toBe("not_found");
+  });
+
+  it("refuses an unknown kind", async () => {
+    expect((await create("", "x.md", "symlink")).status).toBe(400);
+  });
+});

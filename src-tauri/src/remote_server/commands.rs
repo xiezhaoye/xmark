@@ -12,8 +12,8 @@ use crate::command_error::{CommandError, ErrorCode};
 
 use super::transport::{target, Target, REQUEST_TIMEOUT};
 use super::types::{
-    AssetReply, FileReply, HealthReply, RemoteConnection, TreeReply, WorkspacesReply, WriteReply,
-    MAX_ASSET_BYTES, MAX_TEXT_BYTES,
+    AssetReply, FileReply, HealthReply, RemoteConnection, TreeEntry, TreeReply, WorkspacesReply,
+    WriteReply, MAX_ASSET_BYTES, MAX_TEXT_BYTES,
 };
 
 /// A JSON answer is capped well under the text bound: the tree and the group
@@ -55,16 +55,43 @@ pub async fn remote_workspaces(conn: RemoteConnection) -> Result<WorkspacesReply
 }
 
 /// `GET /api/tree` — ONE level, so the explorer loads a folder when it opens.
+///
+/// `all` asks for files the viewer cannot open as well; the desktop's "show
+/// all files" reads them as generic entries, the phone never asks.
 #[tauri::command]
 pub async fn remote_tree(
     conn: RemoteConnection,
     root_id: String,
     path: String,
+    all: bool,
 ) -> Result<TreeReply, CommandError> {
     let token = require_token(&conn)?;
     let t = target(&conn)?;
-    t.get_json("/api/tree", &path_query(&root_id, &path), token, MAX_JSON_BYTES)
-        .await
+    let mut query = path_query(&root_id, &path);
+    if all {
+        query.push(("all", "1".to_string()));
+    }
+    t.get_json("/api/tree", &query, token, MAX_JSON_BYTES).await
+}
+
+/// `POST /api/entry` — create an empty file or a folder in a shared directory.
+#[tauri::command]
+pub async fn remote_create_entry(
+    conn: RemoteConnection,
+    root_id: String,
+    dir: String,
+    name: String,
+    kind: String,
+) -> Result<TreeEntry, CommandError> {
+    let token = require_token(&conn)?;
+    let t = target(&conn)?;
+    t.post_json(
+        "/api/entry",
+        &serde_json::json!({ "root": root_id, "dir": dir, "name": name, "kind": kind }),
+        token,
+        64 * 1024,
+    )
+    .await
 }
 
 /// `GET /api/file` — UTF-8 text up to the server's 5 MB bound.

@@ -324,3 +324,48 @@
 .remote-tree__row--list .remote-tree__size {
   text-align: right;
 }
+
+/* ---- Column tools: the local columns' header/footer actions ---------------
+ * The same cluster layout as the local file column: tree tools on the left,
+ * create actions and the list/columns switch on the right; the collapse icon
+ * at the foot. Buttons are the canonical `.vm-icon-btn--sm` (24px). */
+
+.remote-column-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+}
+
+.remote-column-actions--end {
+  margin-left: auto;
+}
+
+.remote-sidebar__footer,
+.remote-rail__footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: var(--space-1) var(--space-2);
+}
+
+/* The inline name field for a new file/folder. */
+.remote-create {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border-thin) solid var(--border-color);
+}
+
+.remote-create__input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: var(--sidebar-font-size, var(--font-size-base));
+}
+
+.remote-create__error {
+  margin: 0;
+  color: var(--error-color);
+  font-size: var(--font-size-xs);
+}

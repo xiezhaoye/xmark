@@ -39,10 +39,20 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { FolderOpen, ListTree } from "lucide-react";
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Eye,
+  EyeOff,
+  FilePlus,
+  FolderOpen,
+  FolderPlus,
+  PanelLeftClose,
+} from "lucide-react";
 import { useRemoteBrowserStore } from "@/stores/remoteBrowserStore";
 import { useRemoteServersStore } from "@/stores/remoteServersStore";
-import { loadGroups, loadLevel } from "@/services/remoteServers/browse";
+import { createEntry, failureText, loadGroups, loadLevel } from "@/services/remoteServers/browse";
+import { collapseAllRemote, expandAllRemote, toggleShowAllRemote } from "@/services/remoteServers/treeActions";
 import { sidebarTextVars } from "@/utils/sidebarTextSize";
 import { useSettingsStore, useShortcutsStore, formatKeyForDisplay } from "@/stores/settingsStore";
 import { useUIStore } from "@/stores/uiStore";
@@ -51,6 +61,8 @@ import { tooltipWithShortcut } from "@/utils/tooltipWithShortcut";
 import { CollapsedColumnStrip } from "@/components/shared/CollapsedColumnStrip";
 import { ServerSwitcher } from "@/components/WorkspaceRail/ServerSwitcher";
 import { ExplorerViewToggle } from "@/components/shared/ExplorerViewToggle";
+import { WorkspaceRailResizeHandle } from "@/components/WorkspaceRail/WorkspaceRailResizeHandle";
+import { SidebarResizeHandle } from "@/components/Sidebar/SidebarResizeHandle";
 import { RemoteError } from "./RemoteChrome";
 import { RemoteShellSection } from "./RemoteShellSection";
 import { RemoteTree } from "./RemoteTree";
@@ -170,6 +182,18 @@ function RailRegion({ serverId, windowLabel }: { serverId: string; windowLabel: 
           ))
         )}
       </div>
+      <div className="remote-rail__footer">
+        <button
+          type="button"
+          className="vm-icon-btn vm-icon-btn--lg"
+          title={t("common:workspaceRail.collapse")}
+          aria-label={t("common:workspaceRail.collapse")}
+          aria-expanded={true}
+          onClick={() => useSettingsStore.getState().updateGeneralSetting("workspaceRailCollapsed", true)}
+        >
+          <PanelLeftClose size={14} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -179,22 +203,139 @@ function SidebarRegion({ serverId }: { serverId: string }) {
   const groups = useRemoteBrowserStore((s) => s.groups);
   const status = useGroups(serverId);
   const activeRootId = useRemoteBrowserStore((s) => s.activeRootId);
+  const showAllFiles = useRemoteBrowserStore((s) => s.showAllFiles);
   const sidebarFontSize = useSettingsStore((s) => s.appearance.sidebarFontSize ?? 14);
   const folder = groups.flatMap((g) => g.folders).find((f) => f.rootId === activeRootId);
+
+  // The same header tools as the local file column: expand/collapse loaded
+  // folders, show files the viewer cannot open, and create an entry at the
+  // shared folder's root.
+  const [creating, setCreating] = useState<"file" | "dir" | null>(null);
+  const [name, setName] = useState("");
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const startCreate = (kind: "file" | "dir") => {
+    setCreating(kind);
+    setName("");
+    setCreateError(null);
+  };
+
+  const submitCreate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || !folder || !creating) return;
+    try {
+      await createEntry(folder.rootId, "", trimmed, creating);
+      setCreating(null);
+      setName("");
+      setCreateError(null);
+    } catch (error) {
+      setCreateError(failureText(error));
+    }
+  };
 
   return (
     <div className="remote-sidebar" style={sidebarTextVars(sidebarFontSize)} aria-label={t("remote.files")}>
       <div className="remote-sidebar__header">
-        <ListTree size={14} aria-hidden="true" />
-        <span className="remote-sidebar__title">{folder?.name ?? t("remote.files")}</span>
-        <ExplorerViewToggle />
+        <div className="remote-column-actions">
+          <button
+            type="button"
+            className="vm-icon-btn vm-icon-btn--sm"
+            title={t("expandAllFolders")}
+            aria-label={t("expandAllFolders")}
+            disabled={!folder}
+            onClick={() => folder && void expandAllRemote(folder.rootId)}
+          >
+            <ChevronsUpDown size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="vm-icon-btn vm-icon-btn--sm"
+            title={t("collapseAllFolders")}
+            aria-label={t("collapseAllFolders")}
+            disabled={!folder}
+            onClick={() => collapseAllRemote()}
+          >
+            <ChevronsDownUp size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="vm-icon-btn vm-icon-btn--sm"
+            title={t(showAllFiles ? "showSupportedFilesOnly" : "showAllFiles")}
+            aria-label={t(showAllFiles ? "showSupportedFilesOnly" : "showAllFiles")}
+            aria-pressed={showAllFiles}
+            disabled={!folder}
+            onClick={() => folder && void toggleShowAllRemote(folder.rootId)}
+          >
+            {showAllFiles ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+          </button>
+        </div>
+        <div className="remote-column-actions remote-column-actions--end">
+          <button
+            type="button"
+            className="vm-icon-btn vm-icon-btn--sm"
+            title={t("newFile")}
+            aria-label={t("newFile")}
+            disabled={!folder}
+            onClick={() => startCreate("file")}
+          >
+            <FilePlus size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="vm-icon-btn vm-icon-btn--sm"
+            title={t("newFolder")}
+            aria-label={t("newFolder")}
+            disabled={!folder}
+            onClick={() => startCreate("dir")}
+          >
+            <FolderPlus size={14} aria-hidden="true" />
+          </button>
+          <ExplorerViewToggle />
+        </div>
       </div>
+      {creating && (
+        <form className="remote-create" onSubmit={(event) => void submitCreate(event)}>
+          <input
+            className="vm-input remote-create__input"
+            autoFocus
+            value={name}
+            placeholder={t(creating === "dir" ? "newFolder" : "newFile")}
+            aria-label={t(creating === "dir" ? "newFolder" : "newFile")}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setCreating(null);
+                setCreateError(null);
+              }
+            }}
+          />
+          {createError && (
+            <p className="remote-create__error" role="alert">
+              {createError}
+            </p>
+          )}
+        </form>
+      )}
       <div className="remote-sidebar__body vm-scroll--thin">
         {status === "error" ? null : folder ? (
           <RemoteTree rootId={folder.rootId} available={folder.available} />
         ) : (
           <p className="remote-rail__empty">{t("remote.pickFolder")}</p>
         )}
+      </div>
+      <div className="remote-sidebar__footer">
+        <button
+          type="button"
+          className="vm-icon-btn vm-icon-btn--lg"
+          title={t("closeSidebar")}
+          aria-label={t("closeSidebar")}
+          aria-expanded={true}
+          onClick={() => useUIStore.getState().toggleSidebar()}
+        >
+          <PanelLeftClose size={14} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
@@ -324,12 +465,14 @@ export function RemoteWindowSurface({
     <div className="app-sidebar-stack">
       <div className="app-sidebar-stack__rail" style={{ width: columns.railWidth, flexBasis: columns.railWidth }}>
         <RemoteShell serverId={serverId} region="rail" windowLabel={windowLabel} />
+        {!railCollapsed && <WorkspaceRailResizeHandle width={railWidth} />}
       </div>
       <div
         className="app-sidebar-stack__sidebar"
         style={{ width: columns.treeWidth, flex: `0 0 ${columns.treeWidth}px` }}
       >
         <RemoteShell serverId={serverId} region="sidebar" windowLabel={windowLabel} />
+        {sidebarVisible && <SidebarResizeHandle width={sidebarWidth} />}
       </div>
     </div>
   );
