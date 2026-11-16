@@ -12,6 +12,7 @@
  */
 import { Hono, type Context, type Next } from "hono";
 import { bearerAuth } from "./auth";
+import { lanAddresses } from "./addresses";
 import { publicWorkspaces, type RegistrySource } from "./registry";
 import { registerAsset } from "./routes/asset";
 import { registerDownload, type ReadBytes } from "./routes/download";
@@ -28,6 +29,12 @@ export interface AppDeps {
   version: string;
   /** Browser origins allowed cross-origin; empty (the default) adds no CORS middleware. */
   corsOrigins?: string[];
+  /**
+   * Whether the private listener serves the LAN as well as Tailscale. Only then
+   * are LAN addresses advertised; a tailnet-only server that advertised them
+   * would make every client pay a failed probe.
+   */
+  advertiseLan?: boolean;
   /** Snapshot store + public base URL; absent means `POST /api/shares` is 503. */
   shares?: { store: ShareStore; publicBaseUrl: string | null };
   /**
@@ -71,7 +78,15 @@ function cors(origins: string[], sharing: boolean) {
   };
 }
 
-export function createApp({ tokens, registry, version, corsOrigins = [], shares, readBytes }: AppDeps): Hono {
+export function createApp({
+  tokens,
+  registry,
+  version,
+  corsOrigins = [],
+  advertiseLan = false,
+  shares,
+  readBytes,
+}: AppDeps): Hono {
   const app = new Hono();
   const sharingConfigured = shares !== undefined && shares.publicBaseUrl !== null;
   if (corsOrigins.length > 0) app.use("*", cors(corsOrigins, sharingConfigured));
@@ -83,7 +98,12 @@ export function createApp({ tokens, registry, version, corsOrigins = [], shares,
   app.use("*", bearerAuth(tokens));
 
   app.get("/api/health", (c) => c.json({ ok: true, version }));
-  app.get("/api/workspaces", async (c) => c.json(publicWorkspaces(await registry.current())));
+  app.get("/api/workspaces", async (c) =>
+    c.json({
+      ...publicWorkspaces(await registry.current()),
+      addresses: advertiseLan ? lanAddresses() : [],
+    }),
+  );
   registerTree(app, registry);
   registerFile(app, registry);
   registerAsset(app, registry);

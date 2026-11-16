@@ -244,18 +244,6 @@ async fn an_off_tailscale_host_is_refused_before_any_connection() {
 }
 
 #[tokio::test]
-async fn a_private_lan_host_is_refused() {
-    let err = remote_workspaces(RemoteConnection {
-        host: "192.168.1.20".to_string(),
-        port: 8740,
-        token: TOKEN.to_string(),
-    })
-    .await
-    .expect_err("LAN host must be refused");
-    assert_eq!(err.code(), ErrorCode::PermissionDenied);
-}
-
-#[tokio::test]
 async fn an_empty_token_is_refused_without_a_request() {
     let err = remote_health(RemoteConnection {
         host: "127.0.0.1".to_string(),

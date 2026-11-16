@@ -47,6 +47,12 @@ export interface RemoteServer {
   host: string;
   port: number;
   token: string;
+  /**
+   * The address the server advertised for the home LAN, learned from
+   * `/api/workspaces`. Preferred over `host` (the paired, Tailscale address)
+   * when it answers; cleared implicitly by learning a new one.
+   */
+  lanHost?: string;
 }
 
 export interface RemoteServersState {
@@ -71,6 +77,8 @@ export interface RemoteServersActions {
   serverAt: (id: string) => RemoteServer | undefined;
   /** The match for a host/port pair, when one is already listed. */
   findByAddress: (host: string, port: number) => RemoteServer | undefined;
+  /** Remember the server's LAN address (or clear it with an empty string). */
+  setLanHost: (id: string, host: string) => void;
 }
 
 let idCounter = 0;
@@ -99,7 +107,8 @@ function isServer(value: unknown): value is RemoteServer {
     Number.isInteger(v.port) &&
     v.port >= 1 &&
     v.port <= 65535 &&
-    typeof v.token === "string"
+    typeof v.token === "string" &&
+    (v.lanHost === undefined || typeof v.lanHost === "string")
   );
 }
 
@@ -230,6 +239,23 @@ export const useRemoteServersStore = create<RemoteServersState & RemoteServersAc
 
       serverAt: (id) => get().servers.find((srv) => srv.id === id),
       findByAddress: (host, port) => get().servers.find((srv) => sameServer(srv, { host, port })),
+      setLanHost: (id, host) => {
+        const lanHost = host.trim();
+        set((s) => {
+          const server = s.servers.find((srv) => srv.id === id);
+          if (!server || (server.lanHost ?? "") === lanHost) return s;
+          return {
+            servers: s.servers.map((srv) => {
+              if (srv.id !== id) return srv;
+              const next = { ...srv };
+              // exactOptionalPropertyTypes: clear by removing the key.
+              if (lanHost) next.lanHost = lanHost;
+              else delete next.lanHost;
+              return next;
+            }),
+          };
+        });
+      },
     }),
     {
       name: REMOTE_SERVERS_STORAGE_KEY,

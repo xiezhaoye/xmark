@@ -3,7 +3,9 @@
  *
  * Defaults follow the release desktop app (`app.xmark`). Point it at the dev
  * build with `XMARK_APP_IDENTIFIER=app.vmark.dev`. `XMARK_MOBILE_HOST`
- * replaces the Tailscale bind and is meant for local testing only.
+ * replaces the bind address (tests, local development). `XMARK_MOBILE_LAN=1`
+ * binds every interface instead of the Tailscale IPv4, so a paired desktop can
+ * reach the same server at home on the LAN first and over Tailscale elsewhere.
  *
  * The default data directory is platform-aware: macOS keeps the desktop app's
  * `~/Library/Application Support/<appId>/`, Linux (and anything else) uses the
@@ -36,8 +38,10 @@ export interface Config {
   shareFile: string;
   tokenFile: string;
   port: number;
-  /** Explicit bind address, or null to bind the Tailscale IPv4. */
+  /** Explicit bind address, or null to bind the Tailscale IPv4 (or the LAN, see `lan`). */
   host: string | null;
+  /** Bind every interface (0.0.0.0), serving both the LAN and Tailscale. */
+  lan: boolean;
   /** Origins allowed cross-origin (`scheme://host[:port]`); empty means no CORS at all. */
   corsOrigins: string[];
   /** Directory of immutable share snapshots (one subdirectory per share). */
@@ -142,6 +146,7 @@ export function resolveConfig(env: Env, home: string, platform: NodeJS.Platform 
     tokenFile: env.XMARK_MOBILE_TOKEN_FILE ?? path.join(support, "mobile-server", "token"),
     port: parsePort(env.XMARK_MOBILE_PORT),
     host: env.XMARK_MOBILE_HOST ?? null,
+    lan: env.XMARK_MOBILE_LAN === "1",
     corsOrigins: parseCorsOrigins(env.XMARK_MOBILE_CORS_ORIGINS),
     sharesDir: env.XMARK_MOBILE_SHARES_DIR ?? path.join(support, "mobile-server", "shares"),
     publicBaseUrl: parsePublicBaseUrl(env.XMARK_MOBILE_PUBLIC_BASE_URL),

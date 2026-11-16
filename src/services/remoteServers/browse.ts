@@ -14,6 +14,7 @@
  */
 
 import { useRemoteBrowserStore, levelKey } from "@/stores/remoteBrowserStore";
+import { useRemoteServersStore } from "@/stores/remoteServersStore";
 import {
   classifyRemoteFailure,
   remoteAsset,
@@ -24,6 +25,7 @@ import {
   remoteWorkspaces,
   remoteWriteFile,
   type RemoteAsset,
+  type RemoteConnection,
   type RemoteFile,
   type RemoteWriteResult,
 } from "./client";
@@ -34,16 +36,49 @@ export function failureText(error: unknown): string {
   return i18n.t(`settings:${remoteFailureKey(classifyRemoteFailure(error))}`);
 }
 
+/**
+ * Run one request against the active address; if that address stops answering
+ * (a Mac that left the house, a DHCP change), switch to the paired Tailscale
+ * host once and retry. The switch is written to the store, so the next request
+ * starts there instead of paying the failure again.
+ */
+async function withFallback<T>(run: (connection: RemoteConnection) => Promise<T>): Promise<T> {
+  const state = useRemoteBrowserStore.getState();
+  const connection = state.connection;
+  if (!connection) throw new Error("not connected to a server");
+  try {
+    return await run(connection);
+  } catch (error) {
+    const kind = classifyRemoteFailure(error);
+    const fallback = state.fallbackHost;
+    if ((kind === "network" || kind === "timeout") && fallback && connection.host !== fallback) {
+      const next = { ...connection, host: fallback };
+      useRemoteBrowserStore.getState().setConnection(next);
+      return run(next);
+    }
+    throw error;
+  }
+}
+
 /** Load the groups (and each group's folders) for the open server. */
 export async function loadGroups(): Promise<void> {
   const { connection, serverId, setGroups, setGroupsStatus } = useRemoteBrowserStore.getState();
   if (!connection) return;
   setGroupsStatus("loading");
   try {
-    const groups = await remoteWorkspaces(connection);
+    const reply = await withFallback((conn) => remoteWorkspaces(conn));
     // A server switch while this was in flight owns the store now.
     if (useRemoteBrowserStore.getState().serverId !== serverId) return;
-    setGroups(groups);
+    setGroups(reply.groups);
+    // The server told us where it lives on the LAN; prefer that next time.
+    const activeHost = useRemoteBrowserStore.getState().connection?.host ?? connection.host;
+    const lan = reply.addresses?.find((address) => address === activeHost) ?? reply.addresses?.[0];
+    if (serverId && lan) {
+      const server = useRemoteServersStore.getState().serverAt(serverId);
+      if (server && server.lanHost !== lan) {
+        useRemoteServersStore.getState().setLanHost(serverId, lan);
+      }
+    }
   } catch (error) {
     if (useRemoteBrowserStore.getState().serverId !== serverId) return;
     setGroupsStatus("error", failureText(error));
@@ -64,7 +99,9 @@ export async function loadLevel(rootId: string, path: string, force = false): Pr
   try {
     // The reader's "show all files" reaches the server: only it can list the
     // entries the viewer cannot open, and listing them is what the toggle means.
-    const tree = await remoteTree(connection, rootId, path, useRemoteBrowserStore.getState().showAllFiles);
+    const tree = await withFallback((conn) =>
+      remoteTree(conn, rootId, path, useRemoteBrowserStore.getState().showAllFiles),
+    );
     if (useRemoteBrowserStore.getState().serverId !== serverId) return;
     setLevel(key, { status: "ready", entries: tree.entries });
   } catch (error) {
@@ -84,7 +121,7 @@ export async function loadDocument(rootId: string, relPath: string): Promise<Rem
   const seq = useRemoteBrowserStore.getState().seq + 1;
   useRemoteBrowserStore.setState({ seq });
   try {
-    const file = await remoteFile(connection, rootId, relPath);
+    const file = await withFallback((conn) => remoteFile(conn, rootId, relPath));
     const now = useRemoteBrowserStore.getState();
     if (now.serverId !== serverId || now.seq !== seq) return null;
     useRemoteBrowserStore.setState({ doc: { rootId, relPath, kind: file.kind } });
@@ -104,9 +141,7 @@ export async function createEntry(
   name: string,
   kind: "file" | "dir",
 ): Promise<void> {
-  const { connection } = useRemoteBrowserStore.getState();
-  if (!connection) throw new Error("not connected to a server");
-  await remoteCreateEntry(connection, rootId, dir, name, kind);
+  await withFallback((conn) => remoteCreateEntry(conn, rootId, dir, name, kind));
   await loadLevel(rootId, dir, true);
 }
 
@@ -116,14 +151,11 @@ export async function saveDocument(
   relPath: string,
   text: string,
 ): Promise<RemoteWriteResult> {
-  const { connection } = useRemoteBrowserStore.getState();
-  if (!connection) throw new Error("not connected to a server");
-  return remoteWriteFile(connection, rootId, relPath, text);
+  return withFallback((conn) => remoteWriteFile(conn, rootId, relPath, text));
 }
 
 /** An image's bytes, ready for a blob URL. */
 export async function loadImage(rootId: string, relPath: string): Promise<RemoteAsset | null> {
-  const { connection } = useRemoteBrowserStore.getState();
-  if (!connection) return null;
-  return remoteAsset(connection, rootId, relPath);
+  if (!useRemoteBrowserStore.getState().connection) return null;
+  return withFallback((connection) => remoteAsset(connection, rootId, relPath));
 }

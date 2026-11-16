@@ -10,11 +10,17 @@ describe("resolveConfig", () => {
       tokenFile: "/Users/me/Library/Application Support/app.xmark/mobile-server/token",
       port: DEFAULT_PORT,
       host: null,
+      lan: false,
       corsOrigins: [],
       sharesDir: "/Users/me/Library/Application Support/app.xmark/mobile-server/shares",
       publicBaseUrl: null,
       publicPort: DEFAULT_PUBLIC_PORT,
     });
+  });
+
+  it("reads the LAN bind flag", () => {
+    expect(resolveConfig({ XMARK_MOBILE_LAN: "1" }, HOME).lan).toBe(true);
+    expect(resolveConfig({ XMARK_MOBILE_LAN: "0" }, HOME).lan).toBe(false);
   });
 
   it("follows the app identifier override (the dev build is app.vmark.dev)", () => {
@@ -33,6 +39,7 @@ describe("resolveConfig", () => {
       tokenFile: "/t",
       port: 9000,
       host: "127.0.0.1",
+      lan: false,
       corsOrigins: [],
       sharesDir: "/Users/me/Library/Application Support/app.xmark/mobile-server/shares",
       publicBaseUrl: null,

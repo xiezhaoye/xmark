@@ -54,11 +54,18 @@ export interface RemoteBrowserState {
   showAllFiles: boolean;
   /** Bumped on every open, so a stale document answer is dropped. */
   seq: number;
+  /**
+   * The paired (Tailscale) host, used when the active connection — possibly a
+   * LAN address — stops answering. Null when no fallback is known.
+   */
+  fallbackHost: string | null;
 }
 
 interface RemoteBrowserActions {
   /** Point the browser at a server (or at nothing: this Mac). */
-  open: (serverId: string, connection: RemoteConnection) => void;
+  open: (serverId: string, connection: RemoteConnection, fallbackHost?: string | null) => void;
+  /** Replace the active address (LAN ⇄ Tailscale) without reopening. */
+  setConnection: (connection: RemoteConnection) => void;
   close: () => void;
   setGroups: (groups: RemoteGroup[]) => void;
   setGroupsStatus: (status: RemoteBrowserState["groupsStatus"], message?: string | null) => void;
@@ -90,22 +97,24 @@ const INITIAL: RemoteBrowserState = {
   expanded: {},
   showAllFiles: false,
   seq: 0,
+  fallbackHost: null,
 };
 
 export const useRemoteBrowserStore = create<RemoteBrowserState & RemoteBrowserActions>()((set, get) => ({
   ...INITIAL,
 
-  open: (serverId, connection) =>
+  open: (serverId, connection, fallbackHost = null) =>
     set((s) =>
-      s.serverId === serverId
+      s.serverId === serverId && s.connection?.host === connection.host
         ? s
         : // `groupsStatus` stays INITIAL (`"idle"`): that is the ONLY value
           // `useGroups` loads on. Stamping `"loading"` here would satisfy the
           // status gate with a request nobody ever issued, and every region
           // would spin on `remote.loading` forever.
           // The "show all files" preference is the reader's, not the server's.
-          { ...INITIAL, serverId, connection, showAllFiles: s.showAllFiles },
+          { ...INITIAL, serverId, connection, showAllFiles: s.showAllFiles, fallbackHost },
     ),
+  setConnection: (connection) => set({ connection }),
   close: () => set({ ...INITIAL }),
 
   setGroups: (groups) => set({ groups, groupsStatus: "ready", groupsMessage: null }),

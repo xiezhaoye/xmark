@@ -24,7 +24,11 @@ describe("createApp", () => {
   it("lists groups without absolute paths", async () => {
     const res = await t.get("/api/workspaces");
     const body = await readJson(res);
-    expect(body).toEqual({ groups: [{ id: "g1", name: "Wiki", folders: [{ rootId: t.rootId, name: "wiki", available: true }] }] });
+    expect(body).toEqual({
+      groups: [{ id: "g1", name: "Wiki", folders: [{ rootId: t.rootId, name: "wiki", available: true }] }],
+      // LAN addresses let a desktop that paired over Tailscale prefer home.
+      addresses: [],
+    });
     expect(JSON.stringify(body)).not.toContain(t.base);
   });
 

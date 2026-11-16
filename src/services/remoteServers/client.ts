@@ -88,9 +88,14 @@ export async function remoteHealth(c: RemoteConnection): Promise<RemoteHealth> {
   return invoke<RemoteHealth>("remote_health", conn(c));
 }
 
-export async function remoteWorkspaces(c: RemoteConnection): Promise<RemoteGroup[]> {
-  const reply = await invoke<{ groups: RemoteGroup[] }>("remote_workspaces", conn(c));
-  return reply.groups;
+export interface RemoteWorkspacesReply {
+  groups: RemoteGroup[];
+  /** LAN addresses the server advertises (empty on older servers). */
+  addresses: string[];
+}
+
+export async function remoteWorkspaces(c: RemoteConnection): Promise<RemoteWorkspacesReply> {
+  return invoke<RemoteWorkspacesReply>("remote_workspaces", conn(c));
 }
 
 export async function remoteTree(

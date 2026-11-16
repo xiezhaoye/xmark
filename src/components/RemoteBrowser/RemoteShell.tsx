@@ -52,6 +52,7 @@ import {
 import { useRemoteBrowserStore } from "@/stores/remoteBrowserStore";
 import { useRemoteServersStore } from "@/stores/remoteServersStore";
 import { createEntry, failureText, loadGroups, loadLevel } from "@/services/remoteServers/browse";
+import { resolveServerConnection } from "@/services/remoteServers/resolve";
 import { collapseAllRemote, expandAllRemote, toggleShowAllRemote } from "@/services/remoteServers/treeActions";
 import { sidebarTextVars } from "@/utils/sidebarTextSize";
 import { useSettingsStore, useShortcutsStore, formatKeyForDisplay } from "@/stores/settingsStore";
@@ -482,17 +483,32 @@ export function RemoteWindowSurface({
 function RemoteShell({ serverId, region, windowLabel }: RemoteShellProps) {
   const { t } = useTranslation("sidebar");
   const open = useRemoteBrowserStore((s) => s.open);
-  const connection = useRemoteServersStore((s) => s.serverAt(serverId));
+  const server = useRemoteServersStore((s) => s.serverAt(serverId));
   const treeCollapsed = useUIStore((s) => !s.sidebarVisible);
   const sidebarShortcut = useShortcutsStore((state) => state.getShortcut("toggleSidebar"));
 
   // A server removed from Settings while it was showing must not leave a shell
   // pointed at nothing; Settings also resets the window's selection.
+  //
+  // Which address: the LAN one when it answers, the paired (Tailscale) one
+  // otherwise. The probe is short (see resolve.ts); the learned LAN address
+  // comes from `/api/workspaces`, so the second open is already local.
   useEffect(() => {
-    if (connection) open(serverId, { host: connection.host, port: connection.port, token: connection.token });
-  }, [connection, open, serverId]);
+    if (!server) return;
+    // Already showing this server: a learned LAN address updates the stored
+    // server object, and reopening here would reset the tree and the open
+    // document for a switch that belongs to the NEXT open.
+    if (useRemoteBrowserStore.getState().serverId === serverId) return;
+    let live = true;
+    void resolveServerConnection(server).then(({ connection, fallbackHost }) => {
+      if (live) open(serverId, connection, fallbackHost);
+    });
+    return () => {
+      live = false;
+    };
+  }, [server, open, serverId]);
 
-  if (!connection) return null;
+  if (!server) return null;
   if (region === "rail") {
     return <RailRegion serverId={serverId} windowLabel={windowLabel} />;
   }

@@ -51,6 +51,10 @@ pub struct WorkspaceGroup {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct WorkspacesReply {
     pub groups: Vec<WorkspaceGroup>,
+    /// LAN addresses the server advertises, so the desktop can prefer home
+    /// over Tailscale on the next connection. Absent from older servers.
+    #[serde(default)]
+    pub addresses: Vec<String>,
 }
 
 /// One directory level (`/api/tree`). `kind` stays a string: the server may

@@ -22,6 +22,7 @@
 import { installAgent, uninstallAgent } from "./agentCommands";
 import { resolveConfig, type Env } from "./config";
 import { createApp } from "./createApp";
+import { lanAddresses } from "./addresses";
 import { renderPairing } from "./pairing";
 import { createPublicApp } from "./publicApp";
 import { createRegistrySource } from "./registry";
@@ -109,8 +110,20 @@ async function serve(_argv: string[], deps: CliDeps): Promise<number> {
     cfg.publicBaseUrl === null
       ? undefined
       : { store: await createShareStore(cfg.sharesDir), publicBaseUrl: cfg.publicBaseUrl };
-  const hostname = cfg.host ?? (await waitForTailscaleIPv4(deps.run, { sleep: deps.sleep, log }));
-  const app = createApp({ tokens, registry, version: deps.version, corsOrigins: cfg.corsOrigins, shares });
+  // `XMARK_MOBILE_LAN=1` means "reachable at home too": one listener on every
+  // interface serves the LAN address and the Tailscale address alike. Without
+  // it the Tailscale IPv4 stays the only bind, as before.
+  const hostname =
+    cfg.host ??
+    (cfg.lan ? "0.0.0.0" : await waitForTailscaleIPv4(deps.run, { sleep: deps.sleep, log }));
+  const app = createApp({
+    tokens,
+    registry,
+    version: deps.version,
+    corsOrigins: cfg.corsOrigins,
+    advertiseLan: cfg.lan,
+    shares,
+  });
   // Private app always; the public one only when sharing is configured, on
   // loopback (Funnel terminates TLS). Binding, and releasing what was bound on
   // failure, lives in `serveListeners`.
@@ -118,6 +131,10 @@ async function serve(_argv: string[], deps: CliDeps): Promise<number> {
   const specs = listenerSpecs({ cfg, privateApp: app, publicApp, hostname });
   const opened = await openListeners(specs, deps.startServer ?? defaultStartServer);
   deps.stdout(`xmark-mobile-server ${deps.version} listening ${opened.servers.private!.url}\n`);
+  if (cfg.lan) {
+    const lan = lanAddresses();
+    if (lan.length > 0) deps.stdout(`LAN: ${lan.map((address) => `http://${address}:${cfg.port}`).join(", ")}\n`);
+  }
   if (opened.servers.public && cfg.publicBaseUrl) {
     deps.stdout(`Share links: ${cfg.publicBaseUrl} → ${opened.servers.public.url}\n`);
   }

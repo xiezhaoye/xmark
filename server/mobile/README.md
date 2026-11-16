@@ -9,9 +9,13 @@ folders in XMark's workspace groups, over Tailscale.
   `$XDG_DATA_HOME/app.xmark/` (`~/.local/share/app.xmark/` by default), where
   no desktop app writes it — `share add` does (see below). Only folders in a
   group are served; "Ungrouped" workspaces never are.
-- Binds the machine's Tailscale IPv4 only (port 8740) and requires a bearer
-  token on every request. No CORS unless `XMARK_MOBILE_CORS_ORIGINS` lists
-  the origins a browser build may call from (off by default).
+- Binds the machine's Tailscale IPv4 (port 8740) by default and requires a
+  bearer token on every request. `XMARK_MOBILE_LAN=1` binds every interface
+  instead, so a paired desktop can prefer the home LAN and fall back to
+  Tailscale; `/api/workspaces` then advertises the machine's RFC 1918
+  addresses for the client to learn. No CORS unless
+  `XMARK_MOBILE_CORS_ORIGINS` lists the origins a browser build may call from
+  (off by default).
 
 ## Use
 
