@@ -11,6 +11,36 @@ section as part of the version bump (`.claude/rules/40-version-bump.md`).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-15
+
+### Added
+
+- The preview toolbar — zoom out, the current percentage as a reset, zoom in,
+  source, split and preview — now lives in the window's title bar instead of
+  floating over the first line of the document, and stays visible while you
+  write. Windows and layouts without a title bar keep the row inline.
+- Explorer right-click "Copy" puts the file itself on the macOS clipboard, ready
+  to paste into WeChat, Mail or Finder; "Share…" opens the macOS share sheet
+  anchored at the menu. "Duplicate" is renamed 创建副本 to keep the two apart.
+- A paired remote server's documents can be edited in place, the remote viewer
+  has in-document find, and the explorer offers a Finder-style list view for
+  local and remote folders.
+
+### Changed
+
+- Large workspaces use much less memory. Refreshing the file tree reuses
+  unchanged trees and sorted branches, path listing hydrates paths in place,
+  quick open defers the workspace scan until a query needs it, bounds the
+  ranked candidates and computes highlights only for the rows on screen. In a
+  synthetic 50k-node benchmark the module peaks drop from 286 MB to 86 MB on
+  repeated tree refreshes and from 290 MB to 145 MB on repeated fuzzy searches.
+
+### Fixed
+
+- A remote document no longer stays on "loading" after being clicked, and
+  switching a window to a paired server no longer spins forever on its groups.
+- Remote images are fetched from the asset route instead of being read as text.
+
 ## [0.1.6] - 2026-11-04
 
 ### Added
@@ -441,7 +471,10 @@ First XMark release: an unofficial fork of VMark 0.9.99 by Xiaolai Li.
 
 - Raised the `markdown-it` version floor past GHSA-253c-mchw-3w2r.
 
-[Unreleased]: https://github.com/xiezhaoye/xmark/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/xiezhaoye/xmark/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.7
+[0.1.6]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.6
+[0.1.5]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.5
 [0.1.4]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.4
 [0.1.3]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.3
 [0.1.2]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.2
