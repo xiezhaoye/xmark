@@ -83,7 +83,8 @@ export function QuickOpen({ windowLabel }: QuickOpenProps) {
   // — the `recent` tier is unfiltered, so opening it was what made it findable.
   // Searchability then depended on history rather than on the setting the user
   // had already chosen.
-  const { tree } = useFileTree(isOpen ? rootPath : null, {
+  // Empty queries only display open tabs and recents.
+  const { tree } = useFileTree(isOpen && filter.trim() ? rootPath : null, {
     excludeFolders,
     showHidden: config?.showHiddenFiles ?? false,
     showAllFiles: config?.showAllFiles ?? false,
@@ -136,9 +137,10 @@ export function QuickOpen({ windowLabel }: QuickOpenProps) {
       setRevision((r) => r + 1);
       requestAnimationFrame(() => inputRef.current?.focus());
     /* v8 ignore start */
-    } else if (previousFocusRef.current) {
+    } else {
+      setFilter("");
       const el = previousFocusRef.current as HTMLElement;
-      if (typeof el.focus === "function") el.focus();
+      if (typeof el?.focus === "function") el.focus();
       previousFocusRef.current = null;
     }
     /* v8 ignore stop */

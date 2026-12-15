@@ -489,6 +489,7 @@ describe("workspace tier visibility follows the workspace config (#1428)", () =>
 
     render(<QuickOpen windowLabel="main" />);
 
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "a" } });
     expect(useFileTree).toHaveBeenCalledWith(
       "/ws",
       expect.objectContaining({ showHidden: true, showAllFiles: true }),
@@ -503,6 +504,7 @@ describe("workspace tier visibility follows the workspace config (#1428)", () =>
 
     render(<QuickOpen windowLabel="main" />);
 
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "a" } });
     expect(useFileTree).toHaveBeenCalledWith(
       "/ws",
       expect.objectContaining({ showHidden: false, showAllFiles: false }),
@@ -517,6 +519,7 @@ describe("workspace tier visibility follows the workspace config (#1428)", () =>
 
     render(<QuickOpen windowLabel="main" />);
 
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "a" } });
     expect(useFileTree).toHaveBeenCalledWith(
       "/ws",
       expect.objectContaining({ showHidden: false, showAllFiles: false }),
@@ -539,6 +542,7 @@ describe("workspace tier follows the window's watcher", () => {
 
     render(<QuickOpen windowLabel={label} />);
 
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "a" } });
     expect(useFileTree).toHaveBeenLastCalledWith(
       "/ws",
       expect.objectContaining({ watchId: label }),
@@ -585,4 +589,18 @@ describe("selection routes by file type (#1428)", () => {
     fireEvent.click(screen.getByText("archive.zip").closest("[role='option']")!);
     expect(useQuickOpenStore.getState().isOpen).toBe(false);
   });
+});
+
+// WI-XM1.3
+it("only scans the workspace while a nonblank search needs it", () => {
+  mockWorkspaceState.rootPath = "/ws";
+  mockWorkspaceState.isWorkspaceMode = true;
+  useQuickOpenStore.setState({ isOpen: true });
+  render(<QuickOpen windowLabel="main" />);
+  const input = screen.getByRole("combobox");
+  expect(useFileTree).toHaveBeenLastCalledWith(null, expect.anything());
+  fireEvent.change(input, { target: { value: "笔记" } });
+  expect(useFileTree).toHaveBeenLastCalledWith("/ws", expect.anything());
+  fireEvent.change(input, { target: { value: "  " } });
+  expect(useFileTree).toHaveBeenLastCalledWith(null, expect.anything());
 });

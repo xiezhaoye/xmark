@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { fuzzyMatch } from "./fuzzyMatch";
+import { fuzzyMatch, fuzzyScore } from "./fuzzyMatch";
 
 describe("fuzzyMatch", () => {
   describe("basic matching", () => {
@@ -147,4 +147,13 @@ describe("fuzzyMatch", () => {
       expect(fuzzyMatch("/", "file.md", "src/file.md")).toBeNull();
     });
   });
+});
+
+describe("score-only ranking", () => {
+  it.each(["", "笔", "md", "docs/笔", "docs", "xyz", "D笔", "🌍", "/"])(
+    "uses the same score as highlighted results for %s", (query) => {
+      const args = [query, "笔记🌍.md", "docs/笔记🌍.md"] as const;
+      expect(fuzzyScore(...args)).toBe(fuzzyMatch(...args)?.score ?? null);
+    },
+  );
 });

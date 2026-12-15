@@ -54,3 +54,11 @@ describe("sortFileNodes", () => {
     expect(names(sortFileNodes(nodes, "size", "desc"))).toEqual(["dated.md", "unknown.md"]);
   });
 });
+
+it("shares already sorted levels, including children of reordered folders", () => {
+  const children = [file("图2", 1, 1), file("图10", 2, 2)];
+  const docs = folder("docs", children);
+  const sorted = [docs, file("a", 3, 3)];
+  expect(sortFileNodes(sorted, "name", "asc")).toBe(sorted);
+  expect(sortFileNodes([...sorted].reverse(), "name", "asc")[0]).toBe(docs);
+});

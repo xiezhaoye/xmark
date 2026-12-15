@@ -478,3 +478,19 @@ describe("QuickOpen — MRU ordering (WI-TNAV2.4)", () => {
     expect(paths).toEqual(["/a.md"]);
   });
 });
+
+describe("bounded ranking", () => {
+  const items = Array.from({ length: 500 }, (_, i) => ({
+    filename: "笔记.md", relPath: "笔记.md", path: `/${i}/笔记.md`,
+    tier: "workspace" as const, isOpenTab: false,
+  }));
+  it("keeps stable ties and promotes a late open tab across batches", () => {
+    const last = { ...items[499], tier: "open" as const, isOpenTab: true };
+    const result = filterAndRankItems([...items, last], "笔", 3);
+    expect(result.map((r) => r.item)).toEqual([last, items[0], items[1]]);
+  });
+  it("skips matching when the result limit is zero", () => {
+    const item = { ...items[0], get filename(): string { throw new Error("unexpected match"); } };
+    expect(filterAndRankItems([item], "笔", 0)).toEqual([]);
+  });
+});

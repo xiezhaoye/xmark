@@ -9,7 +9,7 @@ import { tabFilePath } from "@/stores/tabStore";
 import { useTabMruStore } from "@/stores/tabMruStore";
 import { visibleWindowTabs } from "@/services/tabs/visibleWindowTabs";
 import { getActiveWorkspaceScope } from "@/services/workspaces/activeWorkspaceScope";
-import { fuzzyMatch, type FuzzyMatchResult } from "./fuzzyMatch";
+import { fuzzyMatch, fuzzyScore, type FuzzyMatchResult } from "./fuzzyMatch";
 import type { FileNode } from "@/components/Sidebar/FileExplorer/types";
 import { getFileName } from "@/utils/pathUtils";
 import { getRelativePath as getRelativePathFromRoot } from "@/utils/paths/paths";
@@ -152,6 +152,8 @@ export function filterAndRankItems(
   query: string,
   maxResults = 50,
 ): RankedItem[] {
+  maxResults = Math.trunc(maxResults);
+  if (!(maxResults > 0)) return [];
   // Trim once and match on the trimmed query. Surrounding whitespace used to
   // reach fuzzyMatch verbatim, where a leading/trailing space is just another
   // character to find in the filename — so `" foo "` matched nothing at all.
@@ -165,21 +167,24 @@ export function filterAndRankItems(
       .map((item) => ({ item, tier: item.tier, match: null }));
   }
 
-  // Narrowed item type: only matched items reach `scored`, so `match` is
-  // guaranteed non-null here and we can sort on `match.score` directly
-  // (no unreachable `?? 0` fallback).
-  type ScoredItem = RankedItem & { match: FuzzyMatchResult };
+  type ScoredItem = { item: QuickOpenItem; score: number };
   const scored: ScoredItem[] = [];
+  const compare = (a: ScoredItem, b: ScoredItem) =>
+    TIER_ORDER[a.item.tier] - TIER_ORDER[b.item.tier] || b.score - a.score;
+
+  // Stable sort keeps source order on ties. Later hits can still displace
+  // any candidate, but only two pages of scores are retained at a time.
   for (const item of items) {
-    const match = fuzzyMatch(normalizedQuery, item.filename, item.relPath);
-    if (match) scored.push({ item, tier: item.tier, match });
+    const score = fuzzyScore(normalizedQuery, item.filename, item.relPath);
+    if (score === null) continue;
+    scored.push({ item, score });
+    if (scored.length === 2 * maxResults) {
+      scored.sort(compare);
+      scored.length = maxResults;
+    }
   }
-
-  scored.sort((a, b) => {
-    const tierDiff = TIER_ORDER[a.tier] - TIER_ORDER[b.tier];
-    if (tierDiff !== 0) return tierDiff;
-    return b.match.score - a.match.score;
-  });
-
-  return scored.slice(0, maxResults);
+  scored.sort(compare);
+  return scored.slice(0, maxResults).map(({ item }) => ({
+    item, tier: item.tier, match: fuzzyMatch(normalizedQuery, item.filename, item.relPath),
+  }));
 }

@@ -19,9 +19,11 @@ export type ExplorerSortKey = "name" | "modified" | "size";
 
 export type SortDirection = "asc" | "desc";
 
+const nameOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
 function byName(a: FileNode, b: FileNode): number {
   // Natural order: photo2 before photo10. Folders compare by their own name.
-  return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+  return nameOrder.compare(a.name, b.name);
 }
 
 /** The value that orders a node for `key`; folders have no size. */
@@ -50,15 +52,25 @@ function compare(a: FileNode, b: FileNode, key: ExplorerSortKey, direction: Sort
   return direction === "asc" ? order : -order;
 }
 
-/** The tree re-sorted at every level. Returns new nodes (memo-friendly). */
+/** The tree re-sorted at every level. Copy only levels whose order or children change. */
 export function sortFileNodes(
   nodes: FileNode[],
   key: ExplorerSortKey,
   direction: SortDirection,
 ): FileNode[] {
-  return nodes
-    .map((node) =>
-      node.children ? { ...node, children: sortFileNodes(node.children, key, direction) } : node,
-    )
-    .sort((a, b) => compare(a, b, key, direction));
+  let result = nodes;
+  let needsSort = false;
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (!needsSort && i > 0 && compare(nodes[i - 1], node, key, direction) > 0) needsSort = true;
+    if (!node.children) continue;
+    const children = sortFileNodes(node.children, key, direction);
+    if (children !== node.children) {
+      if (result === nodes) result = nodes.slice();
+      result[i] = { ...node, children };
+    }
+  }
+  if (!needsSort) return result;
+  if (result === nodes) result = nodes.slice();
+  return result.sort((a, b) => compare(a, b, key, direction));
 }

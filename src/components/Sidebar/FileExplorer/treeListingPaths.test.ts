@@ -97,3 +97,11 @@ describe("withAbsolutePaths", () => {
     expect(() => withAbsolutePaths(payload as unknown as WireTreeListing)).toThrow(/tree listing/);
   });
 });
+
+it("hydrates the owned IPC response without duplicating its node objects or arrays", () => {
+  const child = { name: "a.md", isDirectory: false, isHidden: false };
+  const entries = [{ name: "目录", isDirectory: true, isHidden: false, children: [child] }];
+  const result = withAbsolutePaths(wire({ entries }));
+  expect(result.entries).toBe(entries);
+  expect(result.entries[0].children?.[0]).toBe(child);
+});

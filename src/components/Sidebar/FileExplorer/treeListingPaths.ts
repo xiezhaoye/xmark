@@ -24,10 +24,12 @@
  * @coordinates-with useFileTree.ts — sole caller
  * @module components/Sidebar/FileExplorer/treeListingPaths
  */
-import type { TreeEntry, TreeListing } from "./types";
+import type { FileNode, TreeEntry, TreeListing } from "./types";
 
 /** One node as the walker sends it: its name, never its path. */
 interface WireTreeEntry {
+  /** Added locally during hydration. */
+  path?: string;
   name: string;
   isDirectory: boolean;
   isHidden: boolean;
@@ -47,17 +49,17 @@ export interface WireTreeListing {
   truncated: boolean;
 }
 
-function withPaths(entries: WireTreeEntry[], prefix: string, separator: string): TreeEntry[] {
-  return entries.map((entry) => {
+// The IPC response belongs exclusively to this scan. Fill in paths in place
+// so a large listing never needs a second full set of intermediate objects.
+function fillPaths(entries: WireTreeEntry[], prefix: string, separator: string): asserts entries is TreeEntry[] {
+  for (const entry of entries) {
     const path = prefix + entry.name;
-    const { children, ...rest } = entry;
-    return children === undefined
-      ? { ...rest, path }
-      : { ...rest, path, children: withPaths(children, path + separator, separator) };
-  });
+    entry.path = path;
+    if (entry.children) fillPaths(entry.children, path + separator, separator);
+  }
 }
 
-/** The listing with every node's absolute path filled in. Throws on a malformed payload. */
+/** Consumes a fresh IPC listing. Throws on a malformed payload. */
 export function withAbsolutePaths(listing: WireTreeListing): TreeListing {
   if (
     !listing ||
@@ -67,8 +69,20 @@ export function withAbsolutePaths(listing: WireTreeListing): TreeListing {
   ) {
     throw new Error("malformed tree listing: missing rootPrefix, separator or entries");
   }
-  return {
-    entries: withPaths(listing.entries, listing.rootPrefix, listing.separator),
-    truncated: listing.truncated,
-  };
+  fillPaths(listing.entries, listing.rootPrefix, listing.separator);
+  return { entries: listing.entries, truncated: listing.truncated };
+}
+
+/** Compare sorted visible nodes so unchanged scans can skip downstream tree rebuilds. */
+export function sameFileTree(a: FileNode[], b: FileNode[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const left = a[i];
+    const right = b[i];
+    if (left.id !== right.id || left.name !== right.name || left.isFolder !== right.isFolder ||
+        left.size !== right.size || left.modifiedMs !== right.modifiedMs) return false;
+    if (left.children !== right.children &&
+        (!left.children || !right.children || !sameFileTree(left.children, right.children))) return false;
+  }
+  return true;
 }

@@ -59,3 +59,23 @@ describe("useFileTree — node ids from the compact listing", () => {
     expect(result.current.error).toMatch(/tree listing/);
   });
 });
+
+// WI-XM1.2
+it("retains unchanged trees across scans but publishes nested metadata changes", async () => {
+  let size = 0;
+  invokeMock.mockImplementation(async () => ({
+    rootPrefix: "/root/", separator: "/", truncated: false,
+    entries: [{ name: "目录", isDirectory: true, isHidden: false, children: [
+      { name: "a.md", isDirectory: false, isHidden: false, size, modifiedMs: 0 },
+    ] }],
+  }));
+  const { result } = renderHook(() => useFileTree("/root", { showAllFiles: true, withMetadata: true }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  const original = result.current.tree;
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.tree).toBe(original);
+  size = 42;
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.tree[0].children?.[0].size).toBe(42);
+  expect(original[0].children?.[0].size).toBe(0);
+});
