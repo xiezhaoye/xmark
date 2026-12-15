@@ -347,6 +347,7 @@
   "preview.zoomIn": "文字を大きく (→)",
   "preview.zoomOut": "文字を小さく (←)",
   "preview.zoomReset": "100% に戻す",
+  "preview.share": "共有…",
   "media.previousImage": "前の画像",
   "media.nextImage": "次の画像",
   "media.keyboardHint": "← → で画像を切り替え"

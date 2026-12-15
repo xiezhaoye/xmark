@@ -8,10 +8,14 @@
  * finding after its debounce — so the first assertion awaits it.
  */
 import { render, screen, act, cleanup, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDocumentStore } from "@/stores/documentStore";
 import { useHtmlTrustStore } from "@/stores/htmlTrustStore";
 import { htmlFormat } from "@/lib/formats/adapters/html";
+// The control row carries the share button, which reads the active tab through
+// the window context; this test renders the surface bare.
+vi.mock("@/contexts/WindowContext", () => ({ useWindowLabel: () => "main" }));
+
 import { SplitPaneEditor } from "./SplitPaneEditor";
 
 const TAB = "tab-list";

@@ -65,6 +65,7 @@
   "toast.failedToOpenFile": "Impossible d'ouvrir le fichier",
   "toast.unsupportedEncodingDetail": "{{path}} est encodé en {{encoding}}. XMark n’ouvre que les fichiers UTF-8 — enregistrez-le en UTF-8 dans un autre éditeur, puis rouvrez-le.",
   "toast.failedToOpen": "Impossible d'ouvrir {{filename}}",
+  "toast.fileCopied": "« {{name}} » copié — collez-le dans une autre application",
   "toast.operationFailed": "L'action n'a pas pu être effectuée",
   "toast.workflowEngineDisableFailed": "Impossible de désactiver le moteur de workflow. Il peut continuer à exécuter des workflows jusqu'au redémarrage de XMark — quittez puis rouvrez XMark pour en être sûr.",
   "toast.quarantineCleared_one": "Quarantaine macOS retirée de 1 fichier Markdown dans cet espace de travail.",

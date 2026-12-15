@@ -33,6 +33,8 @@
   "contextMenu.open": "開く",
   "contextMenu.rename": "名前の変更",
   "contextMenu.duplicate": "複製",
+  "contextMenu.copyFile": "コピー",
+  "contextMenu.share": "共有…",
   "contextMenu.moveTo": "移動先...",
   "contextMenu.moveToTitle": "「{{name}}」の移動先...",
   "contextMenu.delete": "削除",

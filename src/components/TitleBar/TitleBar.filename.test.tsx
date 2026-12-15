@@ -38,6 +38,7 @@ const renamedTo = (newName: string, preserveExtension: boolean) => [
 ];
 
 import { TitleBar } from "./TitleBar";
+import { useEditorToolbarHost } from "./editorToolbarHost";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useTabStore } from "@/stores/tabStore";
 import type { Tab } from "@/stores/tabStore";
@@ -82,6 +83,29 @@ afterEach(() => {
     appearance: { ...s.appearance, showFilenameInTitlebar: false },
   }));
   useTabStore.setState({ tabs: {}, activeTabId: {} });
+});
+
+describe("TitleBar — chrome slot for the editor's control row", () => {
+  /** Reads what the title bar published, through the same hook the row uses. */
+  function HostProbe() {
+    const host = useEditorToolbarHost();
+    return <output data-testid="host">{host ? host.className : "none"}</output>;
+  }
+
+  it("publishes the strip as the portal target, and withdraws it on unmount", () => {
+    const { unmount } = render(
+      <>
+        <TitleBar />
+        <HostProbe />
+      </>,
+    );
+    // The type-size / view-mode / share row lives here, not over the document.
+    expect(screen.getByTestId("host")).toHaveTextContent("title-bar-tools");
+
+    unmount();
+    // Nothing may keep portalling into a detached element.
+    expect(document.querySelector(".title-bar-tools")).toBeNull();
+  });
 });
 
 describe("TitleBar — file name", () => {

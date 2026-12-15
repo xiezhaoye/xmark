@@ -52,6 +52,10 @@ import { useTitleBarRename } from "./useTitleBarRename";
 import { getFileName } from "@/utils/pathUtils";
 import { formatFileDisplayName } from "@/utils/displayFileName";
 import { APP_NAME } from "@/utils/appName";
+// The strip publishes a slot; the editor's control row portals into it (see
+// editorToolbarHost.ts). Chrome owning the slot keeps the dependency pointing
+// the right way: the editor knows the window has chrome, never the reverse.
+import { setEditorToolbarHost } from "./editorToolbarHost";
 import "./title-bar.css";
 import { titleBarWarn } from "@/utils/debug";
 
@@ -180,32 +184,24 @@ function DocumentTitleBar() {
     editOpenedWith.current = null;
   }, [activeTabId, filePath]);
 
-  if (!showFilename) {
-    return (
-      <TitleBarBanner>
-        <div className="title-bar-content" data-tauri-drag-region />
-      </TitleBarBanner>
-    );
-  }
-
-  // #1331 — no tab: the Welcome screen is showing, so this window is the app
-  // rather than a document. Inert by construction — no dirty dot, no missing
-  // warning, no double-click handler, because there is no file for any of them
-  // to refer to.
-  if (!hasActiveTab) {
-    return (
-      <TitleBarBanner>
-        <div className="title-bar-content" data-tauri-drag-region>
-          <span className="title-bar-filename">{APP_NAME}</span>
-        </div>
-      </TitleBarBanner>
-    );
-  }
-
   // Drop the drag region during edit to avoid interfering with text selection.
   const dragRegion = isEditing ? {} : { "data-tauri-drag-region": true };
-  return (
-    <TitleBarBanner draggable={!isEditing}>
+
+  let content: ReactNode;
+  if (!showFilename) {
+    content = <div className="title-bar-content" data-tauri-drag-region />;
+  } else if (!hasActiveTab) {
+    // #1331 — no tab: the Welcome screen is showing, so this window is the app
+    // rather than a document. Inert by construction — no dirty dot, no missing
+    // warning, no double-click handler, because there is no file for any of them
+    // to refer to.
+    content = (
+      <div className="title-bar-content" data-tauri-drag-region>
+        <span className="title-bar-filename">{APP_NAME}</span>
+      </div>
+    );
+  } else {
+    content = (
       <div className="title-bar-content" {...dragRegion}>
         {isEditing ? (
           <input
@@ -236,6 +232,17 @@ function DocumentTitleBar() {
           </span>
         )}
       </div>
+    );
+  }
+
+  return (
+    <TitleBarBanner draggable={!isEditing}>
+      {content}
+      {/* The editor's type-size / view-mode / share row portals in HERE: the
+          strip is the one always-visible band above the document, and its right
+          end was empty. Empty and inert when no editor surface publishes a row
+          (Welcome screen, browser workspace), so the strip looks unchanged. */}
+      <div className="title-bar-tools" ref={setEditorToolbarHost} />
     </TitleBarBanner>
   );
 }

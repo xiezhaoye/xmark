@@ -5,11 +5,17 @@
 
 import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FormatConfig, ValidationDiagnostic } from "@/lib/formats/types";
 import { useTabStore } from "@/stores/tabStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useDocumentStore } from "@/stores/documentStore";
+
+// The control row in this surface carries the share button, which resolves the
+// active tab through the window context. The surface itself never needed it;
+// these tests render it bare, so the label is all the context they owe it.
+vi.mock("@/contexts/WindowContext", () => ({ useWindowLabel: () => "main" }));
+
 import { SplitPaneEditor } from "./SplitPaneEditor";
 
 const baseAdapters: FormatConfig["adapters"] = {

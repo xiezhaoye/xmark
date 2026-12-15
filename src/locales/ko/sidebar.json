@@ -33,6 +33,8 @@
   "contextMenu.open": "열기",
   "contextMenu.rename": "이름 변경",
   "contextMenu.duplicate": "복제",
+  "contextMenu.copyFile": "복사",
+  "contextMenu.share": "공유…",
   "contextMenu.moveTo": "이동...",
   "contextMenu.moveToTitle": "\"{{name}}\" 이동 위치...",
   "contextMenu.delete": "삭제",

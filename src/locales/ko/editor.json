@@ -347,6 +347,7 @@
   "preview.zoomIn": "글자 크게 (→)",
   "preview.zoomOut": "글자 작게 (←)",
   "preview.zoomReset": "100%로 재설정",
+  "preview.share": "공유…",
   "media.previousImage": "이전 이미지",
   "media.nextImage": "다음 이미지",
   "media.keyboardHint": "← → 로 이미지 이동"

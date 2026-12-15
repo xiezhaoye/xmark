@@ -33,6 +33,8 @@
   "contextMenu.open": "Abrir",
   "contextMenu.rename": "Renombrar",
   "contextMenu.duplicate": "Duplicar",
+  "contextMenu.copyFile": "Copiar",
+  "contextMenu.share": "Compartir…",
   "contextMenu.moveTo": "Mover a...",
   "contextMenu.moveToTitle": "Mover \"{{name}}\" a...",
   "contextMenu.delete": "Eliminar",

@@ -41,6 +41,7 @@ mod hot_exit;
 mod link_target;
 mod live_docs;
 mod lock_policy;
+mod macos_share;
 mod mcp_bridge;
 mod mcp_config;
 mod menu;

@@ -36,6 +36,7 @@ import { useDocumentId } from "@/hooks/useDocumentState";
 import { TiptapEditorInner } from "@/components/Editor/TiptapEditor";
 import { PreviewZoomBar, usePreviewZoom } from "@/components/PreviewZoom/PreviewZoom";
 import { ViewModeToggle } from "@/components/Editor/SplitPaneEditor/ViewModeToggle";
+import { EditorToolbarSlot, ShareButton } from "@/components/Editor/EditorToolbar";
 import type { SplitViewMode } from "@/lib/formats/types";
 import { MarkdownSplitView } from "@/components/Editor/MarkdownSplitView";
 import { HeadingPicker } from "@/components/Editor/HeadingPicker";
@@ -122,18 +123,16 @@ export function MarkdownEditorSurface({ tabId }: { tabId: string }) {
 
   return (
     <div className={containerClass} data-html-rendering-mode={htmlRenderingMode}>
-      {/* Same floating row as the split-pane formats: centre the type size,
-          right the mode switch, nothing taken from the reading area. */}
+      {/* Type size, view mode and share ride in the window's chrome strip (the
+          slot portals them into the title bar). The row used to float 6px INTO
+          the document and covered its first line; on macOS nothing is reserved
+          here now, so the reading area starts at the top of the card. */}
       {!forcedSource && (
-        <div className="editor-overlay">
-          <div className="editor-overlay__left" />
-          <div className="editor-overlay__center">
-            <PreviewZoomBar variant="inline" />
-          </div>
-          <div className="editor-overlay__right">
-            <ViewModeToggle mode={viewMode} onChange={changeViewMode} />
-          </div>
-        </div>
+        <EditorToolbarSlot>
+          <PreviewZoomBar variant="inline" />
+          <ViewModeToggle mode={viewMode} onChange={changeViewMode} />
+          <ShareButton />
+        </EditorToolbarSlot>
       )}
       <div className="editor-content" data-active-editor={activeEditor} style={{ zoom: previewZoom }}>
         {editorContent}

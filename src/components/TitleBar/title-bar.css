@@ -156,3 +156,29 @@
   opacity: var(--opacity-subtle);
   cursor: not-allowed;
 }
+
+/* ── The editor's control row, hosted by the strip ─────────────────────────
+   A portal target, not a layout row: the editor surfaces render the controls
+   (type size, view mode, share) and `EditorToolbarSlot` moves them here, to
+   the one band that is always visible above the document. Absolutely placed
+   and zero-width while empty, so the strip — and the filename it may centre —
+   is untouched in every window that has no editor controls to show. */
+.title-bar-tools {
+  position: absolute;
+  top: 0;
+  right: var(--space-2);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  /* Centre on the same optical line the strip's own content uses, derived from
+     the traffic lights rather than guessed (see .title-bar's padding-top). */
+  padding-top: calc(2 * var(--traffic-lights-centre) - var(--chrome-height));
+  box-sizing: border-box;
+}
+
+/* A shown filename must not run under the row. The reserve covers the widest
+   form of it (type size + view switch + the labelled share button) and applies
+   only while the row actually has content — an empty slot changes nothing. */
+.title-bar:has(.title-bar-tools > *) .title-bar-content {
+  margin-right: calc(var(--traffic-lights-zone) + 330px);
+}

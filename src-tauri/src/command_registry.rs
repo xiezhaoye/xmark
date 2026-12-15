@@ -227,6 +227,8 @@ macro_rules! all_commands {
             terminal_transcript::terminal_transcript_read,
             terminal_transcript::terminal_transcript_forget,
             system_fonts::list_system_font_families,
+            macos_share::copy_file_to_clipboard,
+            macos_share::share_document,
         ]
     };
 }

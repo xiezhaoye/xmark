@@ -8,9 +8,14 @@
  * it measures the production layout rather than a hand-built copy of it.
  *
  * Key decisions:
- *   - The header row is in flow, above the body. The view-mode toggle used to
- *     float absolutely over the panes' top-right corner and lay across the
- *     HTML trust bar, the read-only banner and source text.
+ *   - The type-size / view-mode / share row is NOT part of the frame's own
+ *     chrome any more: the surface hands it a slot (EditorToolbarSlot) that
+ *     portals the row into the window's title bar, so the controls sit in the
+ *     always-visible strip at the very top instead of over the panes. The frame
+ *     renders whatever node it is given, in flow, which is also where the row
+ *     belongs on platforms without a chrome strip.
+ *   - The floating overlay is left for the read-only actions only: one pill on
+ *     the left, zero layout height, nothing over the reading area at rest.
  *   - A slot left undefined renders nothing, so a source-only or preview-only
  *     mode is the same component with one pane slot empty.
  *
@@ -29,11 +34,9 @@ export interface SplitPaneFrameProps {
   sourceFraction: number;
   /** Full-width notice above everything (the read-only banner). */
   banner?: ReactNode;
-  /** Right slot of the floating control row (the view-mode toggle). */
-  header?: ReactNode;
-  /** Centre slot of the same row (the type-size control). */
-  centerControls?: ReactNode;
-  /** Left slot of the same row (read-only actions). */
+  /** The control row (portalled to the chrome strip where one exists). */
+  toolbar?: ReactNode;
+  /** Left slot of the floating overlay (read-only actions). */
   leftControls?: ReactNode;
   source?: ReactNode;
   resizeHandle?: ReactNode;
@@ -46,8 +49,7 @@ export function SplitPaneFrame({
   ariaLabel,
   formatId,
   sourceFraction,
-  header,
-  centerControls,
+  toolbar,
   leftControls,
   source,
   resizeHandle,
@@ -62,15 +64,14 @@ export function SplitPaneFrame({
       data-format-id={formatId}
       style={{ "--split-pane-source-fraction": String(sourceFraction) } as CSSProperties}
     >
-      {/* The controls FLOAT over the document: one row, zero layout height —
-          left the read-only notice, centre the type size, right the mode
-          switch. A row in flow cost 31px of the reading area for chrome the
-          remote side does not have at all. */}
-      {(leftControls !== undefined || centerControls !== undefined || header !== undefined) && (
+      {/* In flow by construction, but on macOS this node portals itself into
+          the title bar and leaves no box behind. */}
+      {toolbar}
+      {/* The read-only actions still float: one pill on the left, zero layout
+          height, so the panes keep the whole reading area. */}
+      {leftControls !== undefined && (
         <div className="editor-overlay">
           <div className="editor-overlay__left">{leftControls}</div>
-          <div className="editor-overlay__center">{centerControls}</div>
-          <div className="editor-overlay__right">{header}</div>
         </div>
       )}
       {/* Row body: source | resize | preview. Separated from the banner and the

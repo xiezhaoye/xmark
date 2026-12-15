@@ -116,7 +116,8 @@
         "src/utils/stringWidth.ts",
         "src/utils/wordSegmentation.ts",
         "src/components/PreviewZoom",
-        "src/hooks/useWindowZoom.ts"
+        "src/hooks/useWindowZoom.ts",
+        "src/components/Editor/EditorToolbar"
       ],
       "flag": "markdown.splitViewByDefault",
       "flagDefault": false,
@@ -1306,7 +1307,8 @@
         "src/hooks/useCloseToTraySync.ts",
         "src-tauri/src/session_bus.rs",
         "src-tauri/src/single_instance_holder.rs",
-        "src-tauri/src/single_instance_holder.test.rs"
+        "src-tauri/src/single_instance_holder.test.rs",
+        "src-tauri/src/macos_share.rs"
       ],
       "flag": null,
       "flagDefault": null,

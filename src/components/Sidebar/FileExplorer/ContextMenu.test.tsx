@@ -7,6 +7,14 @@ vi.mock("@/utils/imeGuard", () => ({
   isImeKeyEvent: (...args: unknown[]) => mockIsImeKeyEvent(...args),
 }));
 
+// The two native items (Copy file, Share) are macOS-only: their commands answer
+// `unsupported` elsewhere. A mutable flag lets one file cover both platforms.
+const platform = vi.hoisted(() => ({ mac: true }));
+vi.mock("@/utils/platform", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/utils/platform")>();
+  return { ...actual, isMacPlatform: () => platform.mac };
+});
+
 import { ContextMenu, type ContextMenuType } from "./ContextMenu";
 import { MAX_TERMINAL_SESSIONS, resetTerminalSessionStore, useTerminalStore } from "@/stores/terminalStore";
 
@@ -17,6 +25,8 @@ vi.mock("react-i18next", () => ({
         "contextMenu.open": "Open",
         "contextMenu.rename": "Rename",
         "contextMenu.duplicate": "Duplicate",
+        "contextMenu.copyFile": "Copy",
+        "contextMenu.share": "Share…",
         "contextMenu.moveTo": "Move to…",
         "contextMenu.delete": "Delete",
         "contextMenu.copyPath": "Copy Path",
@@ -57,6 +67,7 @@ describe("ContextMenu ARIA and keyboard", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     mockIsImeKeyEvent.mockReturnValue(false);
+    platform.mac = true;
   });
 
   it("renders with role='menu' and aria-label", () => {
@@ -69,7 +80,8 @@ describe("ContextMenu ARIA and keyboard", () => {
   it("renders items with role='menuitem'", () => {
     renderMenu("file");
     const items = screen.getAllByRole("menuitem");
-    expect(items.length).toBe(7); // file menu has 7 items
+    // open, rename, duplicate, Copy, Share, moveTo, delete, copyPath, reveal.
+    expect(items.length).toBe(9);
   });
 
   it("renders empty menu items with role='menuitem'", () => {
@@ -189,8 +201,32 @@ describe("ContextMenu ARIA and keyboard", () => {
   it("renders folder menu items correctly", () => {
     renderMenu("folder");
     const items = screen.getAllByRole("menuitem");
-    // 6 file-management actions + "Open Terminal Here" (WI-4.2).
-    expect(items.length).toBe(7);
+    // New File, New Folder, Rename, Delete, Copy Path, Share, Reveal, Terminal.
+    expect(items.length).toBe(8);
+  });
+
+  describe("native file actions (macOS)", () => {
+    it("offers Copy and Share on a file, and dispatches them", () => {
+      const { onAction } = renderMenu("file");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }));
+      expect(onAction).toHaveBeenCalledWith("copyFile");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Share…" }));
+      expect(onAction).toHaveBeenCalledWith("share");
+    });
+
+    it("offers Share (not Copy) on a folder — a file copy cannot be a folder", () => {
+      renderMenu("folder");
+      expect(screen.queryByRole("menuitem", { name: "Copy" })).not.toBeInTheDocument();
+      expect(screen.getByRole("menuitem", { name: "Share…" })).toBeInTheDocument();
+    });
+
+    it("omits both where the native commands are unsupported (Windows/Linux)", () => {
+      platform.mac = false;
+      renderMenu("file");
+      expect(screen.queryByRole("menuitem", { name: "Copy" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("menuitem", { name: "Share…" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("menuitem")).toHaveLength(7);
+    });
   });
 
   describe("Open Terminal Here (WI-4.2)", () => {

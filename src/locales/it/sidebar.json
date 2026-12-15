@@ -33,6 +33,8 @@
   "contextMenu.open": "Apri",
   "contextMenu.rename": "Rinomina",
   "contextMenu.duplicate": "Duplica",
+  "contextMenu.copyFile": "Copia",
+  "contextMenu.share": "Condividi…",
   "contextMenu.moveTo": "Sposta in...",
   "contextMenu.moveToTitle": "Sposta \"{{name}}\" in...",
   "contextMenu.delete": "Elimina",

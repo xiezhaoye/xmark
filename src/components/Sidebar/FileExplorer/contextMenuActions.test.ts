@@ -22,6 +22,8 @@ function makeDeps(overrides: Partial<ContextMenuActionDeps> = {}): ContextMenuAc
     openFileByType: vi.fn(),
     editNode: vi.fn(),
     duplicateFile: vi.fn(() => Promise.resolve()),
+    copyFileToClipboard: vi.fn(() => Promise.resolve()),
+    shareFile: vi.fn(() => Promise.resolve()),
     pickMoveDestination: vi.fn(() => Promise.resolve("/w/dest")),
     moveItem: vi.fn(() => Promise.resolve()),
     deleteItem: vi.fn(() => Promise.resolve()),
@@ -78,6 +80,25 @@ describe("runContextMenuAction", () => {
     expect(deps[action]).toHaveBeenCalledWith("/w/notes.md");
   });
 
+  it("puts the FILE on the clipboard — a different operation from duplicating it", async () => {
+    const deps = makeDeps();
+    await runContextMenuAction("copyFile", deps);
+    expect(deps.copyFileToClipboard).toHaveBeenCalledWith("/w/notes.md");
+    expect(deps.duplicateFile).not.toHaveBeenCalled();
+  });
+
+  it("does not copy a folder to the file clipboard", async () => {
+    const deps = makeDeps({ targetPath: "/w/src", targetIsFolder: true });
+    await runContextMenuAction("copyFile", deps);
+    expect(deps.copyFileToClipboard).not.toHaveBeenCalled();
+  });
+
+  it("shares a folder too — the share sheet takes any existing path", async () => {
+    const deps = makeDeps({ targetPath: "/w/src", targetIsFolder: true });
+    await runContextMenuAction("share", deps);
+    expect(deps.shareFile).toHaveBeenCalledWith("/w/src");
+  });
+
   it.each(["newFile", "newFolder"] as const)(
     "creates via %s, passing the target as the parent",
     async (action) => {
@@ -118,6 +139,8 @@ describe("runContextMenuAction", () => {
     "moveTo",
     "delete",
     "copyPath",
+    "copyFile",
+    "share",
     "revealInFinder",
     "openTerminalHere",
   ])("does nothing for %s when there is no target path", async (action) => {
@@ -183,6 +206,7 @@ describe("runContextMenuAction", () => {
     // no handler would render fine and silently do nothing.
     expect([...HANDLED_ACTION_IDS].sort()).toEqual(
       [
+        "copyFile",
         "copyPath",
         "delete",
         "duplicate",
@@ -193,6 +217,7 @@ describe("runContextMenuAction", () => {
         "openTerminalHere",
         "rename",
         "revealInFinder",
+        "share",
       ].sort(),
     );
   });

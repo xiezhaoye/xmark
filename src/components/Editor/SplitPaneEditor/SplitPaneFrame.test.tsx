@@ -1,10 +1,12 @@
 /**
  * SplitPaneFrame — the split-pane layout's structure.
  *
- * The order and presence of the rows is the contract the real-engine
- * geometry test (splitPaneLayout.webkit.test.tsx) measures: banner, then the
- * header row, then the source | resize | preview body. These pin that
- * structure in jsdom so a reorder fails here before it fails in WebKit.
+ * The order and presence of the rows is the contract the real-engine geometry
+ * test (splitPaneLayout.webkit.test.tsx) measures: the control row (given by
+ * the surface, portalled to the title bar on macOS), then the body
+ * (source | resize | preview), with the read-only actions as a floating pill.
+ * These pin that structure in jsdom so a reorder fails here before it fails in
+ * WebKit.
  */
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
@@ -20,19 +22,14 @@ function frame(props: Partial<Parameters<typeof SplitPaneFrame>[0]> = {}) {
 const classesOf = (el: Element) => [...el.children].map((c) => c.className);
 
 describe("SplitPaneFrame", () => {
-  it("floats the controls over the body, taking no height", () => {
+  it("puts the control row in flow, above the body", () => {
     const root = frame({
-      header: <span>toggle</span>,
+      toolbar: <span className="probe-toolbar">controls</span>,
       source: <span>src</span>,
       resizeHandle: <div className="split-pane-editor__resize-handle" />,
       preview: <span>preview</span>,
     });
-    // Nothing in flow above the body: the chrome is an overlay, so the reading
-    // area starts at the very top — the same as the remote preview.
-    expect(classesOf(root)).toEqual(["editor-overlay", "split-pane-editor__body"]);
-    const overlay = root.querySelector(".editor-overlay") as HTMLElement;
-    expect(overlay.querySelector(".editor-overlay__left")?.childElementCount).toBe(0);
-    expect(overlay.querySelector(".editor-overlay__right")?.textContent).toBe("toggle");
+    expect(classesOf(root)).toEqual(["probe-toolbar", "split-pane-editor__body"]);
     const body = root.querySelector(".split-pane-editor__body") as HTMLElement;
     expect(classesOf(body)).toEqual([
       "split-pane-editor__source",
@@ -41,13 +38,27 @@ describe("SplitPaneFrame", () => {
     ]);
   });
 
-  it("renders no overlay when there are no controls", () => {
+  it("floats only the read-only actions over the body", () => {
+    const root = frame({
+      leftControls: <button type="button">enable</button>,
+      source: <span>src</span>,
+      preview: <span>preview</span>,
+    });
+    // One overlay, one slot: the controls that used to sit in its centre and
+    // right slots now live in the title bar.
+    expect(classesOf(root)).toEqual(["editor-overlay", "split-pane-editor__body"]);
+    const overlay = root.querySelector(".editor-overlay") as HTMLElement;
+    expect(classesOf(overlay)).toEqual(["editor-overlay__left"]);
+    expect(overlay.textContent).toBe("enable");
+  });
+
+  it("renders no overlay when there are no read-only actions", () => {
     const root = frame({ source: <span>src</span> });
     expect(root.querySelector(".editor-overlay")).toBeNull();
   });
 
   it("omits an empty pane slot, so single-pane modes keep one pane", () => {
-    const root = frame({ header: <span>t</span>, preview: <span>p</span> });
+    const root = frame({ toolbar: <span>t</span>, preview: <span>p</span> });
     expect(root.querySelector(".split-pane-editor__source")).toBeNull();
     expect(root.querySelector(".split-pane-editor__preview")).not.toBeNull();
   });

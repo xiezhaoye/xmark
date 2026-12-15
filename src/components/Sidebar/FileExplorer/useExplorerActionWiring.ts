@@ -20,9 +20,10 @@ import { useTranslation } from "react-i18next";
 import type { TreeApi } from "react-arborist";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { useExplorerOperations } from "./useExplorerOperations";
+import { copyFileToClipboard, shareFile } from "./nativeFileActions";
 import { useExplorerCreateFlow } from "./useExplorerCreateFlow";
 import { runContextMenuAction } from "./contextMenuActions";
-import type { ContextMenuActionId } from "./ContextMenu";
+import type { ContextMenuActionId, ContextMenuPosition } from "./ContextMenu";
 import type { ContextMenuState } from "./useExplorerContextMenu";
 import type { FileNode as FileNodeType } from "./types";
 import { getFileName, getParentDir, isWithinRoot } from "@/utils/paths";
@@ -76,7 +77,10 @@ export interface ExplorerActionWiringInput {
   treeRef: RefObject<TreeApi<FileNodeType> | null>;
   tree: FileNodeType[];
   refresh: () => Promise<void>;
-  contextMenu: Pick<ContextMenuState, "targetPath" | "targetIsFolder">;
+  contextMenu: Pick<ContextMenuState, "targetPath" | "targetIsFolder"> & {
+    /** Where the menu opened; the share sheet is anchored to it. */
+    position?: ContextMenuPosition;
+  };
   /** Whether names show their extension — a rename keeps it otherwise. */
   showExtensions: boolean;
 }
@@ -152,6 +156,8 @@ export function useExplorerActionWiring({
         openFileByType: (path: string) => void Promise.resolve(openFileByType(path)).catch((e) => fileExplorerError("Failed to open file:", e)),
         editNode: (path) => void Promise.resolve(treeRef.current?.get(path)?.edit()).catch((e) => fileExplorerError("Inline rename failed:", e)),
         duplicateFile,
+        copyFileToClipboard,
+        shareFile: (path: string) => shareFile(path, contextMenu.position),
         pickMoveDestination: (path) => pickFolder(t("contextMenu.moveToTitle", { name: getFileName(path) }), path),
         moveItem,
         deleteItem,

@@ -38,6 +38,10 @@ export interface ContextMenuActionDeps {
   /** Put the tree row into inline-rename mode. */
   editNode: (path: string) => void;
   duplicateFile: (path: string) => Promise<unknown>;
+  /** Put the file itself (not its path) on the system clipboard. */
+  copyFileToClipboard: (path: string) => Promise<unknown>;
+  /** Open the OS share sheet for the file. */
+  shareFile: (path: string) => Promise<unknown>;
   /** Ask the user for a destination folder; null when they cancel. */
   pickMoveDestination: (path: string) => Promise<string | null>;
   moveItem: (path: string, dest: string) => Promise<unknown>;
@@ -68,6 +72,8 @@ const HANDLERS: Record<ContextMenuActionId, Handler> = {
   open: { requires: "file", run: (d, path) => d.openFileByType(path) },
   rename: { requires: "any", run: (d, path) => d.editNode(path) },
   duplicate: { requires: "file", run: (d, path) => d.duplicateFile(path) },
+  copyFile: { requires: "file", run: (d, path) => d.copyFileToClipboard(path) },
+  share: { requires: "any", run: (d, path) => d.shareFile(path) },
   moveTo: {
     requires: "file",
     run: async (d, path) => {

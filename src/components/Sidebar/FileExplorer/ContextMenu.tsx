@@ -30,6 +30,8 @@ import {
   Pencil,
   Trash2,
   Copy,
+  ClipboardCopy,
+  Share,
   FolderOpen,
   FolderInput,
   SquareTerminal,
@@ -39,6 +41,7 @@ import { useMenuRovingFocus } from "@/hooks/useMenuRovingFocus";
 import { useMenuPosition } from "@/hooks/useMenuPosition";
 import { canOpenTerminalHere } from "@/services/terminal/openTerminalHere";
 import { revealInFileManagerKey } from "@/utils/pathUtils";
+import { isMacPlatform } from "@/utils/platform";
 import "./ContextMenu.css";
 
 /** Determines which menu items are shown: file actions, folder actions, or empty-area actions. */
@@ -53,6 +56,8 @@ export type ContextMenuActionId =
   | "open"
   | "rename"
   | "duplicate"
+  | "copyFile"
+  | "share"
   | "moveTo"
   | "delete"
   | "copyPath"
@@ -77,12 +82,27 @@ interface MenuItem {
   disabled?: boolean;
 }
 
+/**
+ * The two actions that hand a path to macOS itself — the file pasteboard and
+ * the share sheet. They are Finder's 拷贝/分享, not XMark's own copies, and both
+ * are native-only, so the menus omit them where the commands answer
+ * `unsupported` (Windows/Linux copy files through CF_HDROP instead, which is a
+ * separate piece of work).
+ */
+function nativeFileActions(labels: Record<string, string>): MenuItem[] {
+  return [
+    { id: "copyFile", label: labels.copyFile, icon: <ClipboardCopy size={14} /> },
+    { id: "share", label: labels.share, icon: <Share size={14} /> },
+  ];
+}
+
 // Build menu items using translated labels
-function buildFileMenuItems(labels: Record<string, string>): MenuItem[] {
+function buildFileMenuItems(labels: Record<string, string>, native: boolean): MenuItem[] {
   return [
     { id: "open", label: labels.open, icon: <FileText size={14} /> },
     { id: "rename", label: labels.rename, icon: <Pencil size={14} />, separator: true },
     { id: "duplicate", label: labels.duplicate, icon: <Copy size={14} /> },
+    ...(native ? nativeFileActions(labels) : []),
     { id: "moveTo", label: labels.moveTo, icon: <FolderInput size={14} /> },
     { id: "delete", label: labels.delete, icon: <Trash2 size={14} />, separator: true },
     { id: "copyPath", label: labels.copyPath, icon: <Copy size={14} /> },
@@ -92,7 +112,7 @@ function buildFileMenuItems(labels: Record<string, string>): MenuItem[] {
 
 function buildFolderMenuItems(
   labels: Record<string, string>,
-  opts: { terminalAtCapacity: boolean },
+  opts: { terminalAtCapacity: boolean; native: boolean },
 ): MenuItem[] {
   return [
     { id: "newFile", label: labels.newFile, icon: <FilePlus size={14} /> },
@@ -100,6 +120,10 @@ function buildFolderMenuItems(
     { id: "rename", label: labels.rename, icon: <Pencil size={14} /> },
     { id: "delete", label: labels.delete, icon: <Trash2 size={14} />, separator: true },
     { id: "copyPath", label: labels.copyPath, icon: <Copy size={14} /> },
+    // A folder is shareable as a whole; copying it to the pasteboard is not
+    // offered here (the file-only item above), matching what the command
+    // promises.
+    ...(opts.native ? [{ id: "share" as const, label: labels.share, icon: <Share size={14} /> }] : []),
     { id: "revealInFinder", label: labels.revealLabel, icon: <FolderOpen size={14} /> },
     // Folders only — "here" has no meaning for a file, and offering
     // it on one would just open the parent, which is not what was clicked.
@@ -123,11 +147,11 @@ function buildEmptyMenuItems(labels: Record<string, string>): MenuItem[] {
 function getMenuItems(
   type: ContextMenuType,
   labels: Record<string, string>,
-  opts: { terminalAtCapacity: boolean },
+  opts: { terminalAtCapacity: boolean; native: boolean },
 ): MenuItem[] {
   switch (type) {
     case "file":
-      return buildFileMenuItems(labels);
+      return buildFileMenuItems(labels, opts.native);
     case "folder":
       return buildFolderMenuItems(labels, opts);
     case "empty":
@@ -157,6 +181,8 @@ export function ContextMenu({ type, position, onAction, onClose }: ContextMenuPr
     open: t("contextMenu.open"),
     rename: t("contextMenu.rename"),
     duplicate: t("contextMenu.duplicate"),
+    copyFile: t("contextMenu.copyFile"),
+    share: t("contextMenu.share"),
     moveTo: t("contextMenu.moveTo"),
     delete: t("contextMenu.delete"),
     copyPath: t("contextMenu.copyPath"),
@@ -171,6 +197,7 @@ export function ContextMenu({ type, position, onAction, onClose }: ContextMenuPr
   // disabled state reflects the session count the user is about to hit.
   const items = getMenuItems(type, menuLabels, {
     terminalAtCapacity: !canOpenTerminalHere(),
+    native: isMacPlatform(),
   });
 
   // Click-outside only; Escape/Tab are owned by the roving hook.

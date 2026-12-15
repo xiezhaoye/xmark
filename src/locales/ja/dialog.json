@@ -65,6 +65,7 @@
   "toast.failedToOpenFile": "ファイルを開けませんでした",
   "toast.unsupportedEncodingDetail": "{{path}} は {{encoding}} でエンコードされています。XMark が開けるのは UTF-8 のファイルだけです。別のエディタで UTF-8 として保存してから、もう一度開いてください。",
   "toast.failedToOpen": "{{filename}} を開けませんでした",
+  "toast.fileCopied": "「{{name}}」をコピーしました — 他のアプリに貼り付けられます",
   "toast.operationFailed": "操作を完了できませんでした",
   "toast.workflowEngineDisableFailed": "ワークフローエンジンを無効にできませんでした。XMark を再起動するまでワークフローが実行される可能性があります。確実に停止するには XMark を終了して開き直してください。",
   "toast.quarantineCleared_one": "このワークスペース内の 1 個の Markdown ファイルから macOS の隔離属性を削除しました。",

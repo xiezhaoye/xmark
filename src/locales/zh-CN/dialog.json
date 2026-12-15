@@ -65,6 +65,7 @@
   "toast.failedToOpenFile": "无法打开文件",
   "toast.unsupportedEncodingDetail": "{{path}} 的编码是 {{encoding}}。XMark 只能打开 UTF-8 文件，请先在其他编辑器中另存为 UTF-8，再重新打开。",
   "toast.failedToOpen": "无法打开 {{filename}}",
+  "toast.fileCopied": "已拷贝“{{name}}”，可粘贴到其他应用",
   "toast.operationFailed": "操作未能完成",
   "toast.workflowEngineDisableFailed": "无法关闭工作流引擎。在 XMark 重启之前，它可能仍会执行工作流——请退出并重新打开 XMark 以确保关闭。",
   "toast.quarantineCleared_one": "已清除此工作区中 1 个 Markdown 文件的 macOS 隔离标记。",
