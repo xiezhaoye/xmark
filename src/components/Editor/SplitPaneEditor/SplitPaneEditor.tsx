@@ -31,7 +31,7 @@ import { SourcePane } from "./SourcePane";
 import type { CSSProperties } from "react";
 import { usePreviewModel } from "./usePreviewModel";
 import { PreviewZoomBar, usePreviewZoom } from "@/components/PreviewZoom/PreviewZoom";
-import { EditorToolbarSlot, ShareButton } from "@/components/Editor/EditorToolbar";
+import { EditorToolbarSlot } from "@/components/Editor/EditorToolbar";
 import { ValidationGutter } from "./ValidationGutter";
 import { ViewModeToggle } from "./ViewModeToggle";
 import { SplitPaneFrame } from "./SplitPaneFrame";
@@ -218,14 +218,13 @@ export function SplitPaneEditor({ tabId, formatConfig }: SplitPaneEditorProps) {
         ) : undefined
       }
       toolbar={
-        // Type size, view mode and share belong to the window's chrome strip
+        // Type size and view mode belong to the window's chrome strip
         // (the slot portals them into the title bar); on platforms without one
         // the slot renders the same row in flow above the panes.
         hasPreview ? (
           <EditorToolbarSlot>
             <PreviewZoomBar variant="inline" />
             <ViewModeToggle mode={viewMode} onChange={handleViewModeChange} />
-            <ShareButton />
           </EditorToolbarSlot>
         ) : undefined
       }

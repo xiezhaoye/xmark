@@ -23,7 +23,7 @@
  *     Linux these commands answer `unsupported`, and the UI does not offer them.
  *
  * @coordinates-with src-tauri/src/macos_share.rs — the AppKit implementation
- * @coordinates-with components/Editor/EditorToolbar/ShareButton.tsx — toolbar caller
+ * @coordinates-with components/Editor/EditorToolbar/nativeFileActions.ts — toolbar caller
  * @coordinates-with components/Sidebar/FileExplorer/useExplorerOperations.ts — menu caller
  * @module services/macos/systemShare
  */

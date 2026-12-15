@@ -10,10 +10,11 @@ import { useWorkspaceGroupsStore } from "@/stores/workspaceGroupsStore";
 import { createWorkspaceInstance, createWorkspaceRootIdentity } from "@/utils/workspaceIdentity";
 import { WorkspaceRail } from "./WorkspaceRail";
 
-const { mockOpenByPath, mockPickFolder, mockConfirm } = vi.hoisted(() => ({
+const { mockOpenByPath, mockPickFolder, mockConfirm, mockCloseWorkspace } = vi.hoisted(() => ({
   mockOpenByPath: vi.fn(() => Promise.resolve(true)),
   mockPickFolder: vi.fn<() => Promise<string | null>>(() => Promise.resolve(null)),
   mockConfirm: vi.fn(() => Promise.resolve(true)),
+  mockCloseWorkspace: vi.fn(),
 }));
 
 vi.mock("@/services/workspaces/openWorkspaceByPath", () => ({
@@ -22,7 +23,9 @@ vi.mock("@/services/workspaces/openWorkspaceByPath", () => ({
 }));
 vi.mock("@/services/workspaces/workspaceAccess", () => ({ pickWorkspaceFolder: mockPickFolder }));
 vi.mock("@/services/dialogs/confirmAction", () => ({ confirmAction: mockConfirm }));
-vi.mock("@/services/workspaces/closeWorkspaceInstance", () => ({ closeWorkspaceInstance: vi.fn() }));
+vi.mock("@/services/workspaces/closeWorkspaceInstance", () => ({
+  closeWorkspaceInstance: (...args: unknown[]) => mockCloseWorkspace(...args),
+}));
 vi.mock("@/services/workspaces/workspaceWindowActions", () => ({
   moveWorkspaceInstanceToNewWindow: vi.fn(),
   duplicateWorkspaceInstanceToNewWindow: vi.fn(),
@@ -56,6 +59,8 @@ beforeEach(() => {
   mockOpenByPath.mockClear();
   mockPickFolder.mockReset();
   mockConfirm.mockReset();
+  mockCloseWorkspace.mockReset();
+  mockCloseWorkspace.mockResolvedValue({ ok: true });
 });
 
 describe("WorkspaceRail groups", () => {
@@ -224,5 +229,31 @@ describe("WorkspaceRail — empty placeholder instances", () => {
 
     render(<WorkspaceRail windowLabel="main" />);
     expect(within(section("Ungrouped")).getByRole("button", { name: /Untitled/ })).toBeInTheDocument();
+  });
+
+  it("closing an open folder in a group also drops its bookmark from that group", async () => {
+    addInstance("wsi-a", "/Users/me/muse");
+    const id = groups().createGroup("Clients");
+    groups().addFolder(id, "/Users/me/muse");
+    render(<WorkspaceRail windowLabel="main" />);
+
+    await userEvent.pointer({ keys: "[MouseRight]", target: screen.getByRole("button", { name: "Activate muse" }) });
+    await userEvent.click(screen.getByRole("menuitem", { name: "Close" }));
+
+    expect(mockCloseWorkspace).toHaveBeenCalledWith("main", "wsi-a", { closeTabs: expect.any(Function) });
+    expect(groups().groups.find((g) => g.id === id)?.folders).toEqual([]);
+  });
+
+  it("a cancelled close keeps the group bookmark", async () => {
+    mockCloseWorkspace.mockResolvedValue({ ok: false, reason: "cancelled" });
+    addInstance("wsi-a", "/Users/me/muse");
+    const id = groups().createGroup("Clients");
+    groups().addFolder(id, "/Users/me/muse");
+    render(<WorkspaceRail windowLabel="main" />);
+
+    await userEvent.pointer({ keys: "[MouseRight]", target: screen.getByRole("button", { name: "Activate muse" }) });
+    await userEvent.click(screen.getByRole("menuitem", { name: "Close" }));
+
+    expect(groups().groups.find((g) => g.id === id)?.folders).toEqual(["/Users/me/muse"]);
   });
 });

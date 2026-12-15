@@ -58,7 +58,7 @@ describe("handleCloseWorkspace toast policy (R3-12)", () => {
 
   it("a thrown close surfaces as the close-failed toast, not an unhandled rejection", async () => {
     closeWorkspaceInstance.mockRejectedValue(new Error("dialog plumbing died"));
-    await expect(handleCloseWorkspace("main", "wsi-a", t)).resolves.toBeUndefined();
+    await expect(handleCloseWorkspace("main", "wsi-a", t)).resolves.toBeNull();
     expect(toastError).toHaveBeenCalledWith("dialog:toast.workspaceCloseFailed");
   });
 });

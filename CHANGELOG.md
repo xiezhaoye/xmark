@@ -11,6 +11,20 @@ section as part of the version bump (`.claude/rules/40-version-bump.md`).
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-15
+
+### Changed
+
+- The share action now lives only in the file context menu; the share button at
+  the right of the preview toolbar is gone.
+
+### Fixed
+
+- Right-clicking an open folder in the workspace rail and choosing Close closed
+  the workspace but left its group bookmark behind, so the row stayed in the
+  list. Close now also removes the bookmark from the group it was clicked in;
+  cancelling a dirty prompt keeps it.
+
 ## [0.1.7] - 2026-12-15
 
 ### Added
@@ -471,7 +485,8 @@ First XMark release: an unofficial fork of VMark 0.9.99 by Xiaolai Li.
 
 - Raised the `markdown-it` version floor past GHSA-253c-mchw-3w2r.
 
-[Unreleased]: https://github.com/xiezhaoye/xmark/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/xiezhaoye/xmark/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.8
 [0.1.7]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.7
 [0.1.6]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.6
 [0.1.5]: https://github.com/xiezhaoye/xmark/releases/tag/v0.1.5

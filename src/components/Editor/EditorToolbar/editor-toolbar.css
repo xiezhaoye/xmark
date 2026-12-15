@@ -1,4 +1,4 @@
-/* The editor's control row: type size, view mode, share.
+/* The editor's control row: type size, view mode.
  *
  * Normally portalled into the window's chrome strip (see EditorToolbarSlot), so
  * this file only describes the ROW itself; the strip's geometry lives in
@@ -21,11 +21,4 @@
   padding: var(--space-1) var(--space-3);
   border-bottom: var(--border-thin) solid var(--border-color);
   background: var(--bg-secondary);
-}
-
-/* The share action is a word, not a glyph: it keeps its label on one line and
- * never shrinks into the neighbouring controls. */
-.editor-toolbar__share {
-  flex-shrink: 0;
-  white-space: nowrap;
 }

@@ -74,29 +74,40 @@ export function useRailWiring({ windowLabel, instances, groups, setEditingGroupI
   const tr = (key: string, options?: Record<string, unknown>) => (options ? t(key, options) : t(key));
   const newGroupName = t("workspaceRail.newGroupName");
 
-  const entryMenu = (entry: RailEntry, groupId: string | null) =>
-    buildEntryMenuItems(
+  const entryMenu = (entry: RailEntry, groupId: string | null) => {
+    // Only folders can be grouped: loose files and placeholders have none.
+    const path = entry.instance && entry.instance.kind !== "workspace" ? null : entry.path;
+    return buildEntryMenuItems(
       {
-        // Only folders can be grouped: loose files and placeholders have none.
-        path: entry.instance && entry.instance.kind !== "workspace" ? null : entry.path,
+        path,
         instanceId: entry.instance?.workspaceInstanceId ?? null,
         groupId,
       },
       groups,
       {
-        addToGroup: (id, path) => groupsApi().addFolder(id, path),
-        addToNewGroup: (path) => {
+        addToGroup: (id, folderPath) => groupsApi().addFolder(id, folderPath),
+        addToNewGroup: (folderPath) => {
           const id = groupsApi().createGroup("", newGroupName);
-          groupsApi().addFolder(id, path);
+          groupsApi().addFolder(id, folderPath);
           setEditingGroupId(id);
         },
-        removeFromGroup: (id, path) => groupsApi().removeFolder(id, path),
-        closeWorkspace: (id) => handleCloseWorkspace(windowLabel, id, t),
+        removeFromGroup: (id, folderPath) => groupsApi().removeFolder(id, folderPath),
+        closeWorkspace: async (id) => {
+          const result = await handleCloseWorkspace(windowLabel, id, t);
+          // Closing an open folder inside a group used to remove only the
+          // workspace instance; the row stayed put as a closed bookmark, so
+          // the menu item read as a no-op. Drop the bookmark from the group
+          // that was right-clicked once the workspace is really gone. A
+          // cancelled dirty prompt keeps the row (`missing` is already gone).
+          const gone = result === null ? false : result.ok || result.reason === "missing";
+          if (gone && groupId !== null && path) groupsApi().removeFolder(groupId, path);
+        },
         duplicateWorkspace: (id) => handleDuplicateWorkspace(windowLabel, id, t),
         moveWorkspace: (id) => handleMoveWorkspace(windowLabel, id, t),
       },
       tr,
     );
+  };
 
   const groupMenu = (groupId: string, name: string) =>
     buildGroupMenuItems(

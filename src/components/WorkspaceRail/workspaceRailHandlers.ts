@@ -22,7 +22,10 @@
 import type { useTranslation } from "react-i18next";
 import { imeToast as toast } from "@/services/ime/imeToast";
 import { closeTabsWithDirtyCheck } from "@/services/tabs/tabOperations";
-import { closeWorkspaceInstance } from "@/services/workspaces/closeWorkspaceInstance";
+import {
+  closeWorkspaceInstance,
+  type CloseWorkspaceInstanceResult,
+} from "@/services/workspaces/closeWorkspaceInstance";
 import {
   duplicateWorkspaceInstanceToNewWindow,
   moveWorkspaceInstanceToNewWindow,
@@ -48,7 +51,7 @@ export async function handleCloseWorkspace(
   windowLabel: string,
   instanceId: string,
   t: Translate,
-): Promise<void> {
+): Promise<CloseWorkspaceInstanceResult | null> {
   try {
     const result = await closeWorkspaceInstance(windowLabel, instanceId, {
       closeTabs: closeTabsWithDirtyCheck,
@@ -56,9 +59,13 @@ export async function handleCloseWorkspace(
     if (result && !result.ok && result.reason === "busy") {
       toast.error(t("dialog:toast.workspaceCloseBusy"));
     }
+    // Returned so a caller holding a group bookmark can tell a real close
+    // from a cancelled dirty prompt; null means the call threw.
+    return result ?? null;
   } catch (error) {
     workspaceError("Workspace close threw:", error);
     toast.error(t("dialog:toast.workspaceCloseFailed"));
+    return null;
   }
 }
 
