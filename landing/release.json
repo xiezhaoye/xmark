@@ -1,9 +1,9 @@
 {
-  "version": "0.1.6",
-  "date": "2026-11-04",
-  "dmgFile": "XMark_0.1.6_aarch64.dmg",
+  "version": "0.1.7",
+  "date": "2026-12-15",
+  "dmgFile": "XMark_0.1.7_aarch64.dmg",
   "dmgSizeMB": 39,
-  "updaterFile": "v0.1.6/XMark_aarch64.app.tar.gz",
-  "updaterSignature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbkkyUEIrOHJkQVdxTFh5K1hJNkliMm5HM3M4SGk5bG10QmsyeEYzU0daUXFiYVJ2Kyt2eFdsUVZJZkJVRzQxMkoyWlRoSUtTYS85bXpSMlhEMnVPbTlHaGk2VU8rV0FZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzkzNzcyNTAyCWZpbGU6WE1hcmsuYXBwLnRhci5negl2ZXJzaW9uOjAuMS42CnBuYkZybzZhdkxqcjg4elFsd3NvRGU0SHI3UDZTUkZTWjZVYVpqSmFvMkRFc0g2azVZSUI4eDdxMk9ZNXUxWlBadFlpdk9RREVuS0lNWWdxTFNLa0RRPT0K",
-  "notes": "XMark 0.1.6"
+  "updaterFile": "v0.1.7/XMark_aarch64.app.tar.gz",
+  "updaterSignature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbkkyUEIrOHJkQVpGbUxyOWVIZjNJWmVtblZWOUE5UnI1QzdZSkljRHZCZUJJNTAzcWtEbG9hRWgrV29LdG9NbUs5MjlMY2dselI4MDJ5YkxOU0wzUmpwZHRIenR6NFFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzA0NDEwCWZpbGU6WE1hcmsuYXBwLnRhci5negl2ZXJzaW9uOjAuMS43CkNMOVJOZlRUOHdHU1dORkpLMnFRWG5sRHFqeEtOWG9LaXhUbE12Mi9jVVlLOTF6Z2N3d3F5K2ZTOFpBMGJqeXNmMllYRHMwOVd3Ly9Ga3o3M2hQNkJnPT0K",
+  "notes": "XMark 0.1.7"
 }
